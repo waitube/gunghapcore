@@ -214,6 +214,9 @@ select.inp option{background:var(--sheet)}
 .radar .q-mark{font-size:11px;font-weight:700;fill:var(--purple-hi)}
 .share-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .share-row .btn{font-size:14px;padding:14px 10px}
+.share-top{margin-top:14px;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:rgba(138,43,226,.06);text-align:center}
+.share-top p{font-size:13px;color:var(--ink-2);line-height:1.6;margin-bottom:10px}
+.share-top .btn{width:100%;font-size:15px;padding:14px 10px}
 .sample-link{display:block;text-align:center;margin-top:12px;font-size:13px;color:var(--purple-hi);text-decoration:underline;text-underline-offset:3px}
 .ax-body{display:none;padding:2px 14px 14px;font-size:14px;line-height:1.75;color:var(--ink-2);white-space:pre-line}
 .ax-wrap.open .ax-body{display:block}
@@ -700,7 +703,11 @@ select.inp option{background:var(--sheet)}
         </div>
         <p class="overall">${esc(fixNa(result.overallNote))}</p>
       </div>
-      ${isSample ? '<p class="sample">위는 예시 결과예요. 내 궁합은 아래 “다시 입력하기”로 볼 수 있어요.</p>' : ''}
+      ${isSample ? '<p class="sample">위는 예시 결과예요. 내 궁합은 아래 “다시 입력하기”로 볼 수 있어요.</p>' : `
+      <div class="share-top">
+        <p>${esc(B.name)}도 자기 생년월일시로 같은 궁합을 볼 수 있어요.<br>생년월일은 링크에 담기지 않아요.</p>
+        <button type="button" class="btn btn-neon" id="shareTop">💬 ${esc(B.name)}에게 이 궁합 보내기</button>
+      </div>`}
 
       <div class="sec">
         <h2 class="sec-h">8개 축 궁합 지도</h2>
@@ -792,7 +799,8 @@ select.inp option{background:var(--sheet)}
       b.parentNode.classList.toggle('open');
     }));
     $('unlockBtn').addEventListener('click', () => { track('unlock_click',{from:'lock_box'}); openSheet(); });
-    $('shareBtn').addEventListener('click', shareResult);
+    $('shareBtn').addEventListener('click', () => shareResult('bottom', $('shareBtn')));
+    if($('shareTop')) $('shareTop').addEventListener('click', () => shareResult('top', $('shareTop')));
     $('sampleLink2').addEventListener('click', () => track('sample_open',{from:'result'}));
     $('consultBtn').addEventListener('click', () => openSheet('csheet'));
     $('retry').addEventListener('click', () => go(1));
@@ -802,17 +810,18 @@ select.inp option{background:var(--sheet)}
 
   /* ---------- 통계 · 공유 ---------- */
   function track(name, params){ try{ window.gcTrack && window.gcTrack(name, params||{}); }catch(e){} }
-  async function shareResult(){
+  async function shareResult(from, btn){
     if(!current) return;
+    btn = btn || $('shareBtn');
     const r = RELS[current.rel];
     const url = SITE + '#' + current.rel;
     const text = `${current.A.name} × ${current.B.name} ${r.label} 궁합을 봤어요. 너도 생년월일시 넣고 나랑 궁합 봐 줘 👉`;
-    track('share_click',{rel:current.rel});
+    track('share_click',{rel:current.rel, from:from||'bottom'});
     if(navigator.share){ try{ await navigator.share({ title:'궁합코어', text, url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
     const all = text + ' ' + url;
     let ok = false;
     try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(all); ok = true; } }catch(e){}
-    $('shareBtn').textContent = ok ? '✅ 링크 복사됨 · 카톡에 붙여넣기' : url;
+    btn.textContent = ok ? '✅ 링크 복사됨 · 카톡에 붙여넣기' : url;
   }
 
   /* ---------- 바텀시트 · 결제 ----------
