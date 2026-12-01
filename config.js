@@ -21,6 +21,10 @@ window.GUNGHAP_CONFIG = {
   // 신청·상담 창구 (카카오톡)
   kakaoUrl: 'https://open.kakao.com/o/sNZem6Ti',   // 궁합코어 전용 1:1 오픈채팅
 
+  // 카카오톡 카드형 공유 — 카카오디벨로퍼스 '궁합코어' 앱(ID 1675164)의 JavaScript 키. 공개돼도 되는 키입니다.
+  //  ※ REST API 키·어드민 키는 절대 여기에 넣지 마세요. 비워 두면 기존 방식(휴대폰 공유창·링크 복사)만 씁니다.
+  kakaoJsKey: 'ae510417f0ef5dedf9969f882acdc49d',
+
   // 결제·알림 서버 주소 (Cloudflare Worker, 예: https://gunghapcore.○○○.workers.dev)
   //  비워 두면 카드 결제 버튼이 숨겨지고, 지금처럼 계좌이체 + 운영자 링크 발급만 씁니다.
   apiBase: 'https://gunghapcore.waitube2.workers.dev',

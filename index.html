@@ -801,6 +801,7 @@ select.inp option{background:var(--sheet)}
     $('unlockBtn').addEventListener('click', () => { track('unlock_click',{from:'lock_box'}); openSheet(); });
     $('shareBtn').addEventListener('click', () => shareResult('bottom', $('shareBtn')));
     if($('shareTop')) $('shareTop').addEventListener('click', () => shareResult('top', $('shareTop')));
+    if(!isSample) kakaoPreload();
     $('sampleLink2').addEventListener('click', () => track('sample_open',{from:'result'}));
     $('consultBtn').addEventListener('click', () => openSheet('csheet'));
     $('retry').addEventListener('click', () => go(1));
@@ -817,6 +818,24 @@ select.inp option{background:var(--sheet)}
     const url = SITE + '#' + current.rel;
     const text = `${current.A.name} × ${current.B.name} ${r.label} 궁합을 봤어요. 너도 생년월일시 넣고 나랑 궁합 봐 줘 👉`;
     track('share_click',{rel:current.rel, from:from||'bottom'});
+    // 1순위: 카카오톡 카드형 공유 (카톡 안 브라우저에서도 동작). SDK는 결과 화면에서 미리 불러 둡니다.
+    //  팝업이 막히지 않도록 이 앞에는 await 를 두지 않습니다.
+    if(window.Kakao && Kakao.isInitialized && Kakao.isInitialized()){
+      try{
+        Kakao.Share.sendDefault({
+          objectType: 'feed',
+          content: {
+            title: `${current.A.name} × ${current.B.name} 궁합`,
+            description: '너도 생년월일시 넣고 나랑 궁합 봐 줘. 기본 궁합은 무료예요.',
+            imageUrl: SITE + 'og-image-v2.png',
+            link: { mobileWebUrl: url, webUrl: url },
+          },
+          buttons: [{ title: '나도 궁합 보기', link: { mobileWebUrl: url, webUrl: url } }],
+        });
+        track('share_kakao',{rel:current.rel, from:from||'bottom'});
+        return;
+      }catch(e){ /* 실패하면 아래 기존 방식으로 */ }
+    }
     if(navigator.share){ try{ await navigator.share({ title:'궁합코어', text, url }); return; }catch(e){ if(e && e.name==='AbortError') return; } }
     const all = text + ' ' + url;
     let ok = false;
@@ -839,6 +858,20 @@ select.inp option{background:var(--sheet)}
   }
   function loadScript(src){
     return new Promise((ok,no) => { const el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = () => no(new Error('결제창을 불러오지 못했습니다.')); document.head.appendChild(el); });
+  }
+  /* 카카오 SDK — 등록 도메인(gunghapcore.kr)에서만 불러옵니다. 실패해도 기존 공유 방식이 그대로 동작합니다. */
+  let kakaoLoading = null;
+  function kakaoPreload(){
+    if(!CFG.kakaoJsKey || !/(^|\.)gunghapcore\.kr$/.test(location.hostname) || kakaoLoading) return;
+    kakaoLoading = new Promise(ok => {
+      const el = document.createElement('script');
+      el.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
+      el.integrity = 'sha384-DKYJZ8NLiK8MN4/C5P2dtSmLQ4KwPaoqAfyA/DfmEc1VDxu4yyC7wy6K1Hs90nka';
+      el.crossOrigin = 'anonymous';
+      el.onload = () => { try{ if(!Kakao.isInitialized()) Kakao.init(CFG.kakaoJsKey); }catch(e){} ok(); };
+      el.onerror = () => ok();
+      document.head.appendChild(el);
+    });
   }
   async function copyText(text, input){
     try{ if(navigator.clipboard && window.isSecureContext){ await navigator.clipboard.writeText(text); return true; } }catch(e){}
