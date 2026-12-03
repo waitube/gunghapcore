@@ -1,0 +1,116 @@
+/* ============================================================
+   newyear-card.js — 폰 저장·공유용 1장 카드 (1080×1920 PNG, 휴대폰 안에서 그림)
+   - 무료 카드: 판정·키워드·한마디·요약
+   - 전체 카드(결제 후): + 분야별 한 줄, 좋은 달·살필 달
+   - 생년월일은 넣지 않는다. 이름은 입력했을 때만.
+   ============================================================ */
+(function (root) {
+  const W = 1080, H = 1920;
+  const C = {
+    paper: '#F3ECDD', paper2: '#EAE0CA', sheet: '#FBF7EE', ink: '#231F1A', ink2: '#5B5446', ink3: '#8A8170',
+    seal: '#A2352A', onSeal: '#FFF8EC', line: 'rgba(35,31,26,.14)',
+    v: { good: '#3F6B44', yak: '#2E4E72', neutral: '#7B7A6E', byeong: '#A2352A' },
+  };
+  const SERIF = "'Noto Serif KR', serif", SANS = "'Noto Sans KR', sans-serif";
+
+  // 낱말(띄어쓰기) 단위 줄바꿈 — 한 낱말이 너무 길 때만 글자 단위로 자름
+  function wrap(ctx, text, maxW, maxLines) {
+    const lines = []; let cur = '';
+    const fits = t => ctx.measureText(t).width <= maxW;
+    for (const word of String(text).split(' ')) {
+      const cand = cur ? cur + ' ' + word : word;
+      if (fits(cand)) { cur = cand; continue; }
+      if (cur) lines.push(cur);
+      if (fits(word)) { cur = word; continue; }
+      cur = '';
+      for (const ch of word) { if (!fits(cur + ch) && cur) { lines.push(cur); cur = ch; } else cur += ch; }
+    }
+    if (cur) lines.push(cur);
+    if (maxLines && lines.length > maxLines) {
+      const cut = lines.slice(0, maxLines);
+      let last = cut[maxLines - 1];
+      while (last && !fits(last + '…')) last = last.slice(0, -1);
+      cut[maxLines - 1] = last + '…';
+      return cut;
+    }
+    return lines;
+  }
+  function text(ctx, s, x, y, font, color, align) {
+    ctx.font = font; ctx.fillStyle = color; ctx.textAlign = align || 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x, y);
+  }
+  function para(ctx, s, x, y, maxW, font, lh, color, maxLines, align) {
+    ctx.font = font; const ls = wrap(ctx, s, maxW, maxLines);
+    ls.forEach((l, i) => text(ctx, l, x, y + i * lh, font, color, align));
+    return y + ls.length * lh;
+  }
+  function rr(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  async function draw(r, opts) {
+    const full = !!(opts && opts.full);
+    try { await Promise.all([document.fonts.load(`900 40px ${SERIF}`), document.fonts.load(`700 40px ${SANS}`), document.fonts.load(`400 40px ${SANS}`)]); } catch (e) {}
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const ctx = cv.getContext('2d');
+
+    // 바탕
+    ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = C.sheet; rr(ctx, 50, 50, W - 100, H - 100, 48); ctx.fill();
+    ctx.strokeStyle = C.line; ctx.lineWidth = 3; ctx.stroke();
+    // 큰 한자 워터마크
+    ctx.save(); ctx.globalAlpha = 0.06; text(ctx, r.gzHan, W - 60, 760, `900 380px ${SERIF}`, C.seal, 'right'); ctx.restore();
+
+    // 머리
+    ctx.save(); ctx.translate(140, 160); ctx.rotate(-0.07); ctx.fillStyle = C.seal; rr(ctx, -38, -38, 76, 76, 16); ctx.fill();
+    text(ctx, '心', 0, 16, `900 44px ${SERIF}`, C.onSeal, 'center'); ctx.restore();
+    text(ctx, '심명 신년운세', 200, 176, `900 46px ${SERIF}`, C.ink);
+
+    let y = 330;
+    const who = r.input.name ? `${r.input.name}님의 ` : '';
+    text(ctx, `${who}${r.year}년`, W / 2, y, `700 46px ${SANS}`, C.ink2, 'center');
+    y += 170; text(ctx, `${r.gz}년`, W / 2, y, `900 150px ${SERIF}`, C.ink, 'center');
+    y += 90;
+    // 판정 배지
+    ctx.font = `900 50px ${SANS}`; const bw = ctx.measureText(r.verdictLabel).width + 90;
+    ctx.fillStyle = C.v[r.verdict]; rr(ctx, (W - bw) / 2, y, bw, 92, 46); ctx.fill();
+    text(ctx, r.verdictLabel, W / 2, y + 63, `900 50px ${SANS}`, '#fff', 'center');
+    y += 150; text(ctx, `올해 들어오는 기운 · ${r.godName}`, W / 2, y, `500 38px ${SANS}`, C.ink2, 'center');
+
+    // 키워드
+    y += 70; ctx.font = `700 36px ${SANS}`;
+    const kws = r.keywords.slice(0, 3); const ws = kws.map(k => ctx.measureText(k).width + 60); const tot = ws.reduce((a, b) => a + b, 0) + 24 * (kws.length - 1);
+    let x = (W - tot) / 2;
+    kws.forEach((k, i) => { ctx.fillStyle = C.paper2; rr(ctx, x, y, ws[i], 70, 35); ctx.fill(); text(ctx, k, x + ws[i] / 2, y + 48, `700 36px ${SANS}`, C.ink, 'center'); x += ws[i] + 24; });
+
+    // 한마디
+    y += 160; y = para(ctx, `“${r.motto}”`, W / 2, y, 860, `900 52px ${SERIF}`, 74, C.seal, 2, 'center');
+
+    // 구분선
+    y += 30; ctx.fillStyle = C.line; ctx.fillRect(140, y, W - 280, 3); y += 75;
+
+    if (full) {
+      const fl = r.fields.slice(0, 5);
+      fl.forEach(f => {
+        text(ctx, f.name, 140, y, `900 38px ${SANS}`, C.seal);
+        y = para(ctx, f.line, 280, y, 680, `400 33px ${SANS}`, 48, C.ink, 1) + 24;
+      });
+      y = Math.max(y + 10, 1460);
+      const g = r.picks.good.map(m => m.solarMonth + '월').join(' · ') || '고르게 흐름';
+      const c = r.picks.care.map(m => m.solarMonth + '월').join(' · ') || '크게 없음';
+      y = Math.min(y, 1560);
+      ctx.fillStyle = C.paper; rr(ctx, 140, y - 10, 390, 130, 24); ctx.fill(); rr(ctx, 550, y - 10, 390, 130, 24); ctx.fill();
+      text(ctx, '좋은 달', 335, y + 36, `700 30px ${SANS}`, C.ink3, 'center'); text(ctx, g, 335, y + 92, `900 42px ${SANS}`, C.v.good, 'center');
+      text(ctx, '살필 달', 745, y + 36, `700 30px ${SANS}`, C.ink3, 'center'); text(ctx, c, 745, y + 92, `900 42px ${SANS}`, C.v.byeong, 'center');
+    } else {
+      y = para(ctx, r.summary, W / 2, y, 840, `400 40px ${SANS}`, 64, C.ink, 6, 'center');
+      y += 60;
+      para(ctx, '분야별 풀이와 좋은 달·살필 달은 결과지에서 확인하세요', W / 2, Math.max(y, 1540), 840, `700 34px ${SANS}`, 50, C.ink3, 2, 'center');
+    }
+
+    // 바닥
+    text(ctx, 'gunghapcore.kr/newyear', W / 2, H - 150, `900 42px ${SANS}`, C.ink, 'center');
+    text(ctx, '사주 명리를 바탕으로 한 참고용 해석입니다', W / 2, H - 98, `400 28px ${SANS}`, C.ink3, 'center');
+    return cv;
+  }
+
+  function toBlob(cv) { return new Promise(ok => cv.toBlob(ok, 'image/png')); }
+  root.NewYearCard = { draw, toBlob };
+})(window);

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F3ECDD">
+<title>심명 신년운세 — 학생·직장인·일반, 연도별 사주 신년운세</title>
+<meta name="description" content="생년월일시로 보는 심명 신년운세. 학생·학부모는 학업·진로, 직장인은 커리어·재물, 일반은 보고 싶은 분야를 골라 연도별로 확인하세요.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gunghapcore.kr/newyear/">
+<meta property="og:site_name" content="심명 신년운세">
+<meta property="og:title" content="심명 신년운세 — 나에게 올해는 어떤 해일까?">
+<meta property="og:description" content="학업·진로, 커리어·재물, 건강·관계까지. 생년월일시로 연도별 신년운세를 무료로 미리 보세요.">
+<meta property="og:image" content="https://gunghapcore.kr/newyear/og-newyear.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://gunghapcore.kr/newyear/">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Noto+Serif+KR:wght@600;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="newyear.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <a class="brand" href="./"><span class="seal">心</span>심명 신년운세</a>
+    <a class="top-link" href="../">궁합코어</a>
+  </header>
+
+  <!-- 입력 -->
+  <main id="viewForm">
+    <section class="hero">
+      <p class="eyebrow">연도별 사주 신년운세</p>
+      <h1>나에게 <em id="heroYear">올해</em>는<br>어떤 해일까요?</h1>
+      <p class="lead">생년월일시만 넣으면 그해의 흐름을 무료로 미리 볼 수 있어요. 학생·직장인·일반, 보고 싶은 분야를 골라 보세요.</p>
+    </section>
+
+    <form id="form" class="panel" novalidate>
+      <div class="row">
+        <label class="lab" for="fName">이름 <span class="opt">(선택 · 카드에만 표시)</span></label>
+        <input id="fName" maxlength="10" placeholder="예: 김하늘" autocomplete="off">
+      </div>
+
+      <div class="row">
+        <div class="lab-line">
+          <span class="lab">생년월일</span>
+          <span class="seg" role="group" aria-label="양력 음력">
+            <button type="button" class="on" data-cal="solar">양력</button><button type="button" data-cal="lunar">음력</button>
+          </span>
+        </div>
+        <div class="date3">
+          <select id="fY" aria-label="태어난 해"></select>
+          <select id="fM" aria-label="태어난 달"></select>
+          <select id="fD" aria-label="태어난 날"></select>
+        </div>
+        <label class="check" id="leapWrap" hidden><input type="checkbox" id="fLeap"> 윤달</label>
+      </div>
+
+      <div class="row">
+        <div class="lab-line">
+          <span class="lab">태어난 시간</span>
+          <label class="check"><input type="checkbox" id="fNoTime"> 모름</label>
+        </div>
+        <div class="date3 two">
+          <select id="fH" aria-label="시"></select>
+          <select id="fMin" aria-label="분"></select>
+        </div>
+        <p class="hint">밤 11시 30분부터는 다음 날로 계산해요(정자시). 몰라도 볼 수 있어요.</p>
+      </div>
+
+      <div class="row">
+        <span class="lab">성별</span>
+        <span class="seg wide" role="group" aria-label="성별">
+          <button type="button" class="on" data-g="F">여성</button><button type="button" data-g="M">남성</button>
+        </span>
+      </div>
+
+      <div class="row">
+        <span class="lab">누구의 운세인가요?</span>
+        <div class="targets" role="radiogroup" aria-label="대상">
+          <button type="button" class="target on" data-t="student" role="radio" aria-checked="true"><b>학생·학부모</b><span>학업·진로 중심</span></button>
+          <button type="button" class="target" data-t="worker" role="radio" aria-checked="false"><b>직장인</b><span>커리어·재물 중심</span></button>
+          <button type="button" class="target" data-t="general" role="radio" aria-checked="false"><b>일반</b><span>분야를 골라서</span></button>
+        </div>
+        <div id="pickWrap" class="picks" hidden>
+          <p class="hint">보고 싶은 분야를 골라 주세요(최대 5개). 고른 분야는 더 자세히 풀어 드려요.</p>
+          <div id="pickList" class="chips"></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label class="lab" for="fYear">어느 해를 볼까요?</label>
+        <select id="fYear"></select>
+        <p class="hint">사주에서 한 해는 설날이 아니라 <b>입춘(2월 4일 무렵)</b>부터 시작해요.</p>
+      </div>
+
+      <p class="privacy">생년월일은 서버로 보내지 않고 이 휴대폰 안에서만 계산해요.</p>
+      <p id="formErr" class="err" role="alert"></p>
+      <button type="submit" class="btn-main">무료로 운세 보기</button>
+    </form>
+  </main>
+
+  <!-- 결과 -->
+  <main id="viewResult" hidden>
+    <button type="button" class="back" id="btnBack">← 다시 입력</button>
+    <div id="result"></div>
+  </main>
+
+  <!-- 잘못된 링크 -->
+  <main id="viewBad" hidden>
+    <section class="panel center">
+      <h2>결과지를 열 수 없어요</h2>
+      <p>링크가 잘렸거나 결제 확인이 끝나지 않았을 수 있어요. 결제하셨다면 주문번호와 함께 카카오톡으로 알려 주세요. 바로 열어 드릴게요.</p>
+      <p><a class="btn-main" id="badKakao" target="_blank" rel="noopener">카카오톡으로 문의하기</a></p>
+      <p><a href="./">처음으로</a></p>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+</div>
+
+<!-- 카드 미리보기 -->
+<div class="modal" id="cardModal" hidden>
+  <div class="modal-box">
+    <img id="cardImg" alt="신년운세 카드">
+    <p class="hint center">휴대폰에서는 이미지를 길게 눌러 사진에 저장할 수도 있어요.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-main" id="cardSave">카드 저장하기</button>
+      <button type="button" class="btn-sub" id="cardClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script src="../config.js"></script>
+<script src="newyear-config.js"></script>
+<script src="../analytics.js"></script>
+<script src="../lunar.js"></script>
+<script src="../saju-core.js"></script>
+<script src="texts/texts-common.js"></script>
+<script src="texts/texts-1-bigyeop-siksang.js"></script>
+<script src="texts/texts-2-sanggwan-jaeseong.js"></script>
+<script src="texts/texts-3-gwanseong-inseong.js"></script>
+<script src="newyear-core.js"></script>
+<script src="newyear-card.js"></script>
+<script src="newyear-app.js"></script>
+</body>
+</html>
