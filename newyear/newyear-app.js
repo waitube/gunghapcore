@@ -105,7 +105,7 @@
   /* ---------------- 결과 화면 ---------------- */
   let current = null; // { r, inp, kind, unlocked, token }
   function show(v) {
-    $('viewForm').hidden = v !== 'form'; $('viewResult').hidden = v !== 'result'; $('viewBad').hidden = v !== 'bad';
+    $('viewForm').hidden = v !== 'form'; $('viewResult').hidden = v !== 'result'; $('viewBad').hidden = v !== 'bad'; $('viewAdmin').hidden = v !== 'admin';
     window.scrollTo(0, 0);
   }
 
@@ -177,12 +177,25 @@
     const items = kind === 'past'
       ? ['그해의 총운과 돌아보기', '분야별 풀이 + 중심 분야 "더 자세히"', '월별 흐름 12개월', '폰 저장용 전체 카드']
       : ['올해의 총운과 12운성 세기', '분야별 풀이 + 중심 분야 "더 자세히"', '월별 흐름 12개월, 좋은 달·살필 달', '폰 저장용 전체 카드'];
+    const bank = GC.bank || {};
+    // 계좌이체 + 관리자 해제코드 (궁합코어와 같은 순서: 입금 → 신청 코드 보내기 → 결과지 링크 받기)
+    const transfer = `
+      <ol class="steps">
+        <li><b>${esc(bank.name || '')} ${esc(bank.account || '')}</b> (예금주 ${esc(bank.holder || '')})로 <b>${won(price)}</b>을 보내 주세요.</li>
+        <li>아래 <b>신청 코드</b>를 복사해 주세요.</li>
+        <li>카카오톡으로 <b>신청 코드와 입금자 이름</b>을 보내 주세요.</li>
+        <li>입금을 확인하면 <b>내 결과지 링크</b>를 보내 드려요.</li>
+      </ol>
+      <textarea id="orderCode" class="code" rows="3" readonly></textarea>
+      <div class="btn-row"><button type="button" class="btn-sub" id="copyCode">신청 코드 복사</button>
+        ${GC.kakaoUrl ? `<a class="btn-sub" href="${esc(GC.kakaoUrl)}" target="_blank" rel="noopener">카카오톡 보내기</a>` : ''}</div>
+      <p class="toast" id="codeToast"></p>
+      <p class="note">신청 코드에는 입력한 생년월일시가 담겨 있어요. 결과지를 만드는 데만 쓰고 보관하지 않아요. 결과지 링크를 받기 전에는 전액 환불해 드려요.</p>`;
+    const agree = `<label class="agree"><input type="checkbox" id="payAgree"><span>결과지는 결제 즉시 열리는 디지털 콘텐츠로, 열람 후에는 전자상거래법 제17조 제2항에 따라 청약철회가 제한됨을 확인했어요. 입력 실수로 결과가 잘못 나왔다면 1회 다시 만들어 드려요.</span></label>`;
     const pay = PAY_ON
-      ? `<label class="agree"><input type="checkbox" id="payAgree"><span>결과지는 결제 즉시 열리는 디지털 콘텐츠로, 열람 후에는 전자상거래법 제17조 제2항에 따라 청약철회가 제한됨을 확인했어요. 입력 실수로 결과가 잘못 나왔다면 1회 다시 만들어 드려요.</span></label>
-         <button type="button" class="btn-main" id="btnPay">${won(price)} 결제하고 바로 보기</button>`
-      : `<button type="button" class="btn-main" disabled>결제 준비 중이에요</button>
-         <p class="note">곧 열려요. 먼저 받아 보고 싶으시면 카카오톡으로 문의해 주세요.</p>
-         ${GC.kakaoUrl ? `<a class="btn-sub" style="margin-top:8px" href="${esc(GC.kakaoUrl)}" target="_blank" rel="noopener">카카오톡 문의</a>` : ''}`;
+      ? `${agree}<button type="button" class="btn-main" id="btnPay">${won(price)} 카드로 결제하고 바로 보기</button>
+         <details class="alt-pay"><summary>계좌이체로 신청하기</summary>${transfer}</details>`
+      : transfer;
     return `<section class="panel lock"><h2 class="sec-title" style="justify-content:center">${kind === 'past' ? r.year + '년 돌아보기 결과지' : r.year + '년 결과지 전체 보기'}</h2>
       <p class="price">${won(price)}</p><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${pay}<p class="note" id="payNote"></p></section>`;
   }
@@ -195,6 +208,11 @@
     const k = $('btnKakao'); if (k) k.addEventListener('click', shareKakao);
     const p = $('btnPay'); if (p) p.addEventListener('click', pay);
     const c = $('copyMy'); if (c) c.addEventListener('click', () => copy($('myLink').value, $('myToast')));
+    const oc = $('orderCode');
+    if (oc) {
+      oc.value = NY.encodeOrder(current.inp);
+      $('copyCode').addEventListener('click', () => { copy(oc.value, $('codeToast')); track('ny_order_code_copy', { kind: current.kind }); });
+    }
   }
   async function makeCard(full) {
     const cv = await CARD.draw(current.r, { full: full && current.unlocked });
@@ -316,11 +334,126 @@
     const inp = NY.decodeOrder(code);
     if (!inp || !key) return show('bad');
     try {
-      const ok = (await api('/verify', { code: await NY.orderHash(code), key })).ok === true;
+      // s1… = 관리자 서명(계좌이체), 그 밖 = 결제 서버 열람키(카드 결제)
+      const ok = key.startsWith('s1') ? await SIG.verify(code, key) : (await api('/verify', { code: await NY.orderHash(code), key })).ok === true;
       if (!ok) return show('bad');
       renderResult(inp, true, token);
     } catch (e) { show('bad'); }
   }
+  /* ---------------- 관리자 해제코드 (서버 없이 안전하게) ----------------
+     · 대표님 기기에서 "관리자 열쇠"(비밀 열쇠 + 공개 열쇠 한 쌍)를 만든다.
+     · 비밀 열쇠는 관리자 비밀번호로 암호화해 그 기기에만 저장(백업 파일로 다른 기기에 옮길 수 있음). 사이트·서버로 보내지 않는다.
+     · 공개 열쇠는 newyear-config.js 의 adminPublicKeys 에 넣는다(공개돼도 안전 — 서명을 '확인'만 할 수 있고 '만들' 수는 없음).
+     · 결과지 링크 = 신청 코드 + 비밀 열쇠로 만든 서명. 손님 화면은 공개 열쇠로 서명이 맞는지만 확인한다. */
+  const SIG = (() => {
+    const subtle = crypto.subtle, enc = new TextEncoder(), STORE = 'ny_admin_key';
+    const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+    const EC = { name: 'ECDSA', namedCurve: 'P-256' }, SIGN = { name: 'ECDSA', hash: 'SHA-256' };
+    const msg = code => enc.encode('newyear|' + code);
+    async function pinKey(pin, salt) {
+      const base = await subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+      return subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+    }
+    async function create(pin) {
+      const kp = await subtle.generateKey(EC, true, ['sign', 'verify']);
+      const priv = await subtle.exportKey('jwk', kp.privateKey);
+      const pub = priv.x + '.' + priv.y;
+      const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await subtle.encrypt({ name: 'AES-GCM', iv }, await pinKey(pin, salt), enc.encode(JSON.stringify(priv)));
+      const box = { v: 1, pub, salt: b64u(salt), iv: b64u(iv), ct: b64u(ct) };
+      localStorage.setItem(STORE, JSON.stringify(box));
+      return box;
+    }
+    const saved = () => { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } };
+    async function unlock(pin, box) {
+      const k = await pinKey(pin, unb64u(box.salt));
+      const jwk = JSON.parse(new TextDecoder().decode(await subtle.decrypt({ name: 'AES-GCM', iv: unb64u(box.iv) }, k, unb64u(box.ct))));
+      return subtle.importKey('jwk', jwk, EC, false, ['sign']);
+    }
+    async function sign(privKey, code) { return 's1' + b64u(await subtle.sign(SIGN, privKey, msg(code))); }
+    async function verify(code, key) {
+      const sig = unb64u(key.slice(2));
+      for (const p of (CFG.adminPublicKeys || [])) {
+        const [x, y] = String(p).split('.'); if (!x || !y) continue;
+        try {
+          const pk = await subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, ext: true }, EC, false, ['verify']);
+          if (await subtle.verify(SIGN, pk, sig, msg(code))) return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+    return { create, saved, unlock, sign, verify, STORE };
+  })();
+
+  function showAdmin() {
+    const box = SIG.saved();
+    const registered = box && (CFG.adminPublicKeys || []).includes(box.pub);
+    show('admin');
+    $('viewAdmin').innerHTML = `<section class="panel"><h2>관리자 · 해제코드 발급</h2>
+      <p class="note">계좌이체 입금을 확인한 뒤, 손님이 보낸 신청 코드로 결과지 링크를 만들어요. 이 화면의 열쇠는 이 기기에만 있어요.</p></section>
+      <section class="panel" id="admLock">
+        ${box ? `<label class="lab" for="admPin">관리자 비밀번호</label><input id="admPin" type="password" autocomplete="current-password">
+          <button type="button" class="btn-main" id="admOpen" style="margin-top:10px">열기</button>
+          ${registered ? '' : `<p class="err" style="margin-top:10px">이 기기의 공개 열쇠가 아직 설정 파일에 없어요. 아래 값을 newyear-config.js 의 adminPublicKeys 에 넣어야 손님 화면에서 링크가 열려요.</p><textarea class="code" rows="3" readonly>${esc(box.pub)}</textarea>`}
+          <details class="alt-pay"><summary>열쇠 백업·옮기기</summary>
+            <p class="note">백업 파일은 비밀번호로 잠겨 있어요. 다른 기기(노트북·데스크톱)에서 "백업 불러오기"로 같은 열쇠를 쓸 수 있어요. 파일과 비밀번호를 함께 남에게 주지 마세요.</p>
+            <div class="btn-row"><button type="button" class="btn-sub" id="admBackup">백업 파일 저장</button><label class="btn-sub">백업 불러오기<input type="file" id="admImport" accept=".json,application/json" hidden></label></div>
+          </details>`
+        : `<p>이 기기에 관리자 열쇠가 없어요. 처음 한 번만 만들면 돼요.</p>
+          <label class="lab" for="admNewPin" style="margin-top:10px">새 관리자 비밀번호(6자 이상)</label><input id="admNewPin" type="password" autocomplete="new-password">
+          <button type="button" class="btn-main" id="admCreate" style="margin-top:10px">관리자 열쇠 만들기</button>
+          <div class="btn-row"><label class="btn-sub" style="grid-column:1/-1">다른 기기의 백업 불러오기<input type="file" id="admImport" accept=".json,application/json" hidden></label></div>`}
+        <p class="err" id="admErr"></p>
+      </section>
+      <section class="panel" id="admBody" hidden>
+        <label class="lab" for="admCode">손님이 보낸 신청 코드</label>
+        <textarea id="admCode" class="code" rows="4" placeholder="카카오톡으로 받은 신청 코드를 그대로 붙여 넣으세요"></textarea>
+        <button type="button" class="btn-main" id="admMake" style="margin-top:10px">결과지 링크 만들기</button>
+        <div id="admOut"></div>
+      </section>`;
+    let priv = null;
+    const err = t => { $('admErr').textContent = t || ''; };
+    const imp = $('admImport');
+    if (imp) imp.addEventListener('change', async () => {
+      try { const b = JSON.parse(await imp.files[0].text()); if (!b || b.v !== 1 || !b.ct) throw 0; localStorage.setItem(SIG.STORE, JSON.stringify(b)); showAdmin(); }
+      catch (e) { err('백업 파일을 읽지 못했어요.'); }
+    });
+    if (!box) {
+      $('admCreate').addEventListener('click', async () => {
+        const pin = $('admNewPin').value;
+        if (pin.length < 6) return err('비밀번호는 6자 이상으로 정해 주세요.');
+        await SIG.create(pin); showAdmin();
+      });
+      return;
+    }
+    $('admBackup').addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(box)], { type: 'application/json' }));
+      a.download = '심명신년운세_관리자열쇠_백업.json'; document.body.appendChild(a); a.click(); a.remove();
+    });
+    const open = async () => {
+      try { priv = await SIG.unlock($('admPin').value, box); err(); $('admLock').hidden = true; $('admBody').hidden = false; }
+      catch (e) { err('비밀번호가 맞지 않아요.'); }
+    };
+    $('admOpen').addEventListener('click', open);
+    $('admPin').addEventListener('keydown', e => { if (e.key === 'Enter') open(); });
+    $('admMake').addEventListener('click', async () => {
+      const code = $('admCode').value.replace(/\s+/g, ''), out = $('admOut');
+      const o = NY.decodeOrder(code);
+      if (!o) { out.innerHTML = '<p class="err">신청 코드를 읽을 수 없어요. 손님이 보낸 코드 전체를 붙여 넣었는지 확인해 주세요.</p>'; return; }
+      const token = code + '.' + await SIG.sign(priv, code);
+      const link = SITE + '#r=' + token;
+      const kind = NY.kindOf(o.year, now), tg = T.TARGETS[o.target].label;
+      const who = o.name ? o.name + '님' : '고객님';
+      const m = `안녕하세요, 심명 신년운세입니다. 입금 확인되었습니다.\n${who}의 ${o.year}년(${tg}) ${kind === 'past' ? '돌아보기 ' : ''}결과지를 보내 드립니다.\n${link}\n링크는 기간 제한 없이 다시 열어 보실 수 있어요. 생년월일이 담긴 링크이니 다른 분께는 결과지 화면의 "공유하기"를 이용해 주세요.`;
+      out.innerHTML = `<p style="margin-top:12px"><b>주문 확인</b><br>${esc(who)} · 양력 ${esc(o.date)} ${o.time ? esc(o.time) : '(시간 모름)'} · ${o.gender === 'F' ? '여성' : '남성'}<br>${o.year}년 · ${esc(tg)}${o.target === 'general' ? ' (' + esc(o.picked.join('·')) + ')' : ''} · ${won(NY.priceOf(kind, CFG))}</p>
+        <label class="lab" for="admMsg" style="margin-top:10px">손님에게 보낼 메시지</label><textarea id="admMsg" class="code" rows="7" readonly>${esc(m)}</textarea>
+        <div class="btn-row"><button type="button" class="btn-sub" id="admCopy">메시지 복사</button><a class="btn-sub" href="${esc(link)}" target="_blank" rel="noopener">결과지 미리 열기</a></div>
+        <p class="toast" id="admToast"></p>`;
+      $('admCopy').addEventListener('click', () => copy(m, $('admToast')));
+    });
+  }
+
   function saveMine(token) { try { const k = 'ny_my'; const l = JSON.parse(localStorage.getItem(k) || '[]').filter(x => x !== token); l.unshift(token); localStorage.setItem(k, JSON.stringify(l.slice(0, 10))); } catch (e) {} }
 
   /* ---------------- 바닥글 ---------------- */
@@ -338,4 +471,6 @@
   const q = new URLSearchParams(location.search);
   if (q.get('pay') === 'ok' || q.get('pay') === 'fail') handlePayReturn(q);
   else if (location.hash.startsWith('#r=')) openToken(decodeURIComponent(location.hash.slice(3)));
+  else if (location.hash === '#admin') showAdmin();
+  window.addEventListener('hashchange', () => { if (location.hash === '#admin') showAdmin(); else if (location.hash.startsWith('#r=')) openToken(decodeURIComponent(location.hash.slice(3))); });
 })();
