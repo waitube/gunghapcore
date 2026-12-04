@@ -32,14 +32,14 @@
   <!-- 입력 -->
   <main id="viewForm">
     <section class="hero">
-      <p class="eyebrow">연도별 사주 신년운세</p>
+      <p class="eyebrow" id="heroEyebrow">연도별 사주 신년운세</p>
       <h1>나에게 <em id="heroYear">올해</em>는<br>어떤 해일까요?</h1>
-      <p class="lead">생년월일시만 넣으면 그해의 흐름을 무료로 미리 볼 수 있어요. 학생·직장인·일반, 보고 싶은 분야를 골라 보세요.</p>
+      <p class="lead">내 사주로 미리 보는 한 해의 흐름과 열두 달의 날씨. 학생·직장인·일반, 보고 싶은 분야를 골라 보세요.</p>
     </section>
 
     <form id="form" class="panel" novalidate>
       <div class="row">
-        <label class="lab" for="fName">이름 <span class="opt">(선택 · 카드에만 표시)</span></label>
+        <label class="lab" for="fName">이름(닉네임) <span class="opt">(선택 · 카드에만 표시)</span></label>
         <input id="fName" maxlength="10" placeholder="예: 김하늘" autocomplete="off">
       </div>
 
@@ -61,13 +61,13 @@
       <div class="row">
         <div class="lab-line">
           <span class="lab">태어난 시간</span>
-          <label class="check"><input type="checkbox" id="fNoTime"> 모름</label>
+          <label class="check"><input type="checkbox" id="fNoTime"> 시간을 몰라요</label>
         </div>
         <div class="date3 two">
           <select id="fH" aria-label="시"></select>
           <select id="fMin" aria-label="분"></select>
         </div>
-        <p class="hint">밤 11시 30분부터는 다음 날로 계산해요(정자시). 몰라도 볼 수 있어요.</p>
+        <p class="hint">밤 11시 30분부터는 다음 날로 계산해요(정자시). 몰라도 시간 없이 볼 수 있어요.</p>
       </div>
 
       <div class="row">

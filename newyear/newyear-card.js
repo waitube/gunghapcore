@@ -65,14 +65,14 @@
 
     let y = 330;
     const who = r.input.name ? `${r.input.name}님의 ` : '';
-    text(ctx, `${who}${r.year}년`, W / 2, y, `700 46px ${SANS}`, C.ink2, 'center');
+    text(ctx, `${who}${r.year} ${r.yearName}`, W / 2, y, `700 46px ${SANS}`, C.ink2, 'center');
     y += 170; text(ctx, `${r.gz}년`, W / 2, y, `900 150px ${SERIF}`, C.ink, 'center');
     y += 90;
     // 판정 배지
     ctx.font = `900 50px ${SANS}`; const bw = ctx.measureText(r.verdictLabel).width + 90;
     ctx.fillStyle = C.v[r.verdict]; rr(ctx, (W - bw) / 2, y, bw, 92, 46); ctx.fill();
     text(ctx, r.verdictLabel, W / 2, y + 63, `900 50px ${SANS}`, '#fff', 'center');
-    y += 150; text(ctx, `올해 들어오는 기운 · ${r.godName}`, W / 2, y, `500 38px ${SANS}`, C.ink2, 'center');
+    y += 150; text(ctx, `올해 켜지는 뇌 시스템 · ${r.system.name}`, W / 2, y, `700 38px ${SANS}`, C.ink2, 'center');
 
     // 키워드
     y += 70; ctx.font = `700 36px ${SANS}`;
@@ -81,24 +81,28 @@
     kws.forEach((k, i) => { ctx.fillStyle = C.paper2; rr(ctx, x, y, ws[i], 70, 35); ctx.fill(); text(ctx, k, x + ws[i] / 2, y + 48, `700 36px ${SANS}`, C.ink, 'center'); x += ws[i] + 24; });
 
     // 한마디
-    y += 160; y = para(ctx, `“${r.motto}”`, W / 2, y, 860, `900 52px ${SERIF}`, 74, C.seal, 2, 'center');
+    y += 135; y = para(ctx, `“${r.motto}”`, W / 2, y, 860, `900 52px ${SERIF}`, 74, C.seal, 2, 'center');
 
     // 구분선
-    y += 30; ctx.fillStyle = C.line; ctx.fillRect(140, y, W - 280, 3); y += 75;
+    y += 20; ctx.fillStyle = C.line; ctx.fillRect(140, y, W - 280, 3); y += 70;
 
     if (full) {
-      const fl = r.fields.slice(0, 5);
-      fl.forEach(f => {
-        text(ctx, f.name, 140, y, `900 38px ${SANS}`, C.seal);
-        y = para(ctx, f.line, 280, y, 680, `400 33px ${SANS}`, 48, C.ink, 1) + 24;
+      // 아래쪽에 열두 달의 날씨(고정 위치), 그 위 남는 공간만큼 분야별 한 줄
+      const GRID_TOP = 1500, ROW = 112, CELL_H = 100;
+      const room = Math.floor((GRID_TOP - 40 - y) / 66);
+      r.fields.slice(0, Math.max(0, Math.min(4, room))).forEach(f => {
+        text(ctx, f.name, 140, y, `900 36px ${SANS}`, C.seal);
+        y = para(ctx, f.line, 280, y, 680, `400 32px ${SANS}`, 48, C.ink, 1) + 18;
       });
-      y = Math.max(y + 10, 1460);
-      const g = r.picks.good.map(m => m.solarMonth + '월').join(' · ') || '고르게 흐름';
-      const c = r.picks.care.map(m => m.solarMonth + '월').join(' · ') || '크게 없음';
-      y = Math.min(y, 1560);
-      ctx.fillStyle = C.paper; rr(ctx, 140, y - 10, 390, 130, 24); ctx.fill(); rr(ctx, 550, y - 10, 390, 130, 24); ctx.fill();
-      text(ctx, '좋은 달', 335, y + 36, `700 30px ${SANS}`, C.ink3, 'center'); text(ctx, g, 335, y + 92, `900 42px ${SANS}`, C.v.good, 'center');
-      text(ctx, '살필 달', 745, y + 36, `700 30px ${SANS}`, C.ink3, 'center'); text(ctx, c, 745, y + 92, `900 42px ${SANS}`, C.v.byeong, 'center');
+      text(ctx, '열두 달의 날씨', 140, GRID_TOP - 22, `900 32px ${SANS}`, C.ink);
+      const cw = (W - 280 - 5 * 14) / 6;
+      r.months.forEach((m, i) => {
+        const cx = 140 + (i % 6) * (cw + 14), cy = GRID_TOP + Math.floor(i / 6) * ROW;
+        ctx.fillStyle = C.paper; rr(ctx, cx, cy, cw, CELL_H, 18); ctx.fill();
+        ctx.fillStyle = C.v[m.verdict]; ctx.fillRect(cx + 14, cy + CELL_H - 8, cw - 28, 6);
+        text(ctx, m.weather.icon, cx + cw / 2, cy + 50, `38px ${SANS}`, C.ink, 'center');
+        text(ctx, m.solarMonth + '월', cx + cw / 2, cy + 84, `700 25px ${SANS}`, C.ink2, 'center');
+      });
     } else {
       y = para(ctx, r.summary, W / 2, y, 840, `400 40px ${SANS}`, 64, C.ink, 6, 'center');
       y += 60;
@@ -106,8 +110,8 @@
     }
 
     // 바닥
-    text(ctx, 'gunghapcore.kr/newyear', W / 2, H - 150, `900 42px ${SANS}`, C.ink, 'center');
-    text(ctx, '사주 명리를 바탕으로 한 참고용 해석입니다', W / 2, H - 98, `400 28px ${SANS}`, C.ink3, 'center');
+    text(ctx, 'gunghapcore.kr/newyear', W / 2, H - 140, `900 42px ${SANS}`, C.ink, 'center');
+    text(ctx, '사주 명리를 바탕으로 한 참고용 해석입니다', W / 2, H - 90, `400 28px ${SANS}`, C.ink3, 'center');
     return cv;
   }
 

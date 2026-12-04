@@ -43,6 +43,7 @@
     }).join('');
     $('fYear').value = cur && r.list.includes(+cur) ? cur : r.def;
     $('heroYear').textContent = r.def + '년';
+    $('heroEyebrow').textContent = `${r.def} ${NY.yearNameOf(r.def)}`;
   }
   function yearName(y) { const i = ((y - 4) % 60 + 60) % 60; return SajuCore.STEMS[i % 10] + SajuCore.BRANCHES[i % 12]; }
 
@@ -114,11 +115,11 @@
     const tg = T.TARGETS[inp.target].label;
     const H = [];
     H.push(`<section class="r-head" data-han="${esc(r.gzHan)}">
-      <p class="r-year">${inp.name ? esc(inp.name) + '님의 ' : ''}${r.year}년 · ${esc(tg)}</p>
+      <p class="r-year">${inp.name ? esc(inp.name) + '님의 ' : ''}${r.year} ${esc(r.yearName)} · ${esc(tg)}</p>
       <p class="r-gz">${esc(r.gz)}년 <span style="font-size:.5em;color:var(--ink-3)">${esc(r.gzHan)}</span></p>
       <span class="badge ${r.verdict}">${esc(r.verdictLabel)}</span>
       <span class="badge-sub">${esc(r.verdictSub)}</span>
-      <p class="r-god">올해 들어오는 기운 · <b>${esc(r.godName)}</b> (일간 ${esc(r.dayStem)}${esc(r.dayStemHan)} 기준, 세운 지지 ${esc(r.branchElem)})</p>
+      <p class="r-god">올해 켜지는 뇌 시스템<br><b>${esc(r.system.icon)} ${esc(r.system.name)}</b> <span class="note">(${esc(r.system.chem)} 비유)</span></p>
       <div class="kw">${r.keywords.slice(0, 3).map(k => `<span>${esc(k)}</span>`).join('')}</div>
       <p class="motto">“${esc(r.motto)}”</p>
     </section>`);
@@ -138,23 +139,26 @@
       H.push(`<section class="panel"><h2 class="sec-title">${kind === 'past' ? '그해의 총운' : '올해의 총운'}</h2>
         <p>${esc(r.tierText)}</p><p style="margin-top:10px">${esc(r.total)}</p>
         ${kind === 'past' ? `<p style="margin-top:10px">${esc(r.past)}</p>` : ''}</section>`);
-      H.push(`<section class="panel"><h2 class="sec-title">와이튜브 비유 · ${esc(r.hormone)}의 해</h2><p>${esc(r.hormoneText)}</p><p class="note">${esc(T.HORMONE_NOTE)}</p></section>`);
+      H.push(`<section class="panel"><h2 class="sec-title">${esc(r.system.icon)} ${esc(r.system.name)}이 켜지는 해</h2>
+        <p><b>하는 일</b> · ${esc(r.system.does)}</p><p><b>켜지는 순간</b> · ${esc(r.system.on)}</p><p style="margin-top:8px">${esc(r.hormoneText)}</p>
+        <p class="note">${esc(T.SYSTEM_NOTE)}</p></section>`);
       H.push(`<section class="panel"><h2 class="sec-title">분야별 풀이</h2>${r.fields.map(f => `
         <div class="field"><h3>${esc(f.name)}</h3><p>${esc(f.text)}</p>
         ${f.deep ? `<div class="deep"><b>더 자세히 · ${esc(f.name)}</b><p>${esc(f.deep)}</p></div>` : ''}</div>`).join('')}</section>`);
       const g = r.picks.good.map(m => m.solarMonth + '월').join(' · ') || '고르게 흐름';
       const c = r.picks.care.map(m => m.solarMonth + '월').join(' · ') || '크게 없음';
-      H.push(`<section class="panel"><h2 class="sec-title">월별 흐름</h2>
-        <div class="pickbox"><div><b>좋은 달</b><span style="color:var(--good)">${g}</span></div><div><b>살필 달</b><span style="color:var(--byeong)">${c}</span></div></div>
-        <div class="months">${r.months.map(m => `<div class="mo"><div class="m"><span class="dot ${m.verdict}"></span>${m.solarMonth}월<small>${esc(m.gz)} · ${esc(m.god)}${m.nextYear ? ' · 다음 해' : ''}</small></div><p>${esc(m.text)}</p></div>`).join('')}</div>
-        <p class="note">${esc(T.MONTH_NOTE)}</p></section>`);
+      H.push(`<section class="panel"><h2 class="sec-title">열두 달의 날씨</h2>
+        <div class="wx-strip">${r.months.map(m => `<div class="wx ${m.verdict}"><span>${m.weather.icon}</span><b>${m.solarMonth}월</b></div>`).join('')}</div>
+        <div class="pickbox"><div><b>☀️ 좋은 달</b><span style="color:var(--good)">${g}</span></div><div><b>☂️ 살필 달</b><span style="color:var(--byeong)">${c}</span></div></div>
+        <div class="months">${r.months.map(m => `<div class="mo"><div class="m">${m.solarMonth}월 <span class="wxw">${m.weather.icon} ${esc(m.weather.word)}</span><small>${esc(m.gz)}${m.nextYear ? ' · 다음 해' : ''}</small></div><p>${esc(m.text)}</p></div>`).join('')}</div>
+        <p class="note">${esc(T.WEATHER_NOTE)} ${esc(T.MONTH_NOTE)}</p></section>`);
       H.push(shareBox(true));
       if (token) H.push(`<section class="panel paid-link"><h2 class="sec-title">내 결과지 링크</h2>
         <p class="note">이 링크로 언제든 다시 열 수 있어요. 생년월일이 담겨 있으니 다른 사람에게는 위의 "공유하기"를 써 주세요.</p>
         <input id="myLink" readonly value="${esc(SITE + '#r=' + token)}"><button type="button" class="btn-sub" id="copyMy" style="margin-top:8px">링크 복사</button><p class="toast" id="myToast"></p></section>`);
     }
     H.push(`<p class="note" style="text-align:center;margin:8px 0 0">${esc(T.DISCLAIMER)}</p>
-      <p class="note" style="text-align:center">엔진 ${esc(r.engineVersion)} · 4신(용신·희신·병신·약신), 세운·월운은 지지 기준</p>`);
+      <p class="note" style="text-align:center">엔진 ${esc(r.engineVersion)} · 4신(용신·희신·병신·약신), 세운·월운은 지지 기준 · 사주 용어로는 세운 지지 ${esc(r.godName)}</p>`);
     $('result').innerHTML = H.join('');
     bindResult();
     show('result');
@@ -205,7 +209,7 @@
   function fileName() { return `심명신년운세_${current.r.year}.png`; }
   function shareText() {
     const r = current.r;
-    return `나의 ${r.year}년 ${r.gz}년은 '${r.verdictLabel}' · 키워드 ${r.keywords.slice(0, 3).join('·')}\n“${r.motto}”\n내 신년운세도 무료로 보기 → ${SITE}`;
+    return `나의 ${r.year} ${r.yearName}는 '${r.verdictLabel}' · ${r.system.name}이 켜지는 해\n“${r.motto}”\n내 신년운세도 무료로 보기 → ${SITE}`;
   }
   async function shareCard() {
     const toast = $('shareToast');
@@ -234,8 +238,8 @@
       Kakao.Share.sendDefault({
         objectType: 'feed',
         content: {
-          title: `나의 ${r.year}년은 '${r.verdictLabel}'`,
-          description: `키워드 ${r.keywords.slice(0, 3).join('·')} · “${r.motto}”`,
+          title: `나의 ${r.year} ${r.yearName}는 '${r.verdictLabel}'`,
+          description: `${r.system.name}이 켜지는 해 · “${r.motto}”`,
           imageUrl: 'https://gunghapcore.kr/newyear/og-newyear.png',
           link: { mobileWebUrl: SITE, webUrl: SITE },
         },

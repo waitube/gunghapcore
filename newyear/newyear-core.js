@@ -54,6 +54,9 @@
     return { good: good.sort((a, b) => a.index - b.index), care: care.sort((a, b) => a.index - b.index) };
   }
 
+  // 예: 2027 → '붉은 양의 해'
+  function yearNameOf(year) { const g = ganzhiOfYear(year); return `${T.YEAR_COLOR[SC.STEM_ELEM[g.stem]]} ${T.ZODIAC[g.branch]}의 해`; }
+
   function fill(s, map) { return String(s).replace(/\{([^}]+)\}/g, (m, k) => (k in map ? map[k] : m)); }
   function firstSentence(s) { const i = s.indexOf('. '); return i < 0 ? s : s.slice(0, i + 1); }
 
@@ -84,13 +87,15 @@
     const fv = verdict === 'yak' ? 'good' : verdict;
     const months = monthsOf(inp.year, saju, ys).map(mo => {
       const g = T.GODS[mo.god];
-      return Object.assign(mo, { text: fill(T.MONTH[mo.verdict], { 십성: mo.god, k1: g.keywords[0], k2: g.keywords[1] }) });
+      const sys = T.SYSTEMS[mo.god];
+      return Object.assign(mo, { system: sys.name, weather: T.WEATHER[mo.verdict], text: fill(T.MONTH[mo.verdict], { 시스템: sys.name, k1: g.keywords[0], k2: g.keywords[1] }) });
     });
     return {
       input: inp, engineVersion: SC.ENGINE_VERSION,
       year: inp.year, gz: row.gzText, gzHan: SC.STEMS_HAN[yg.stem] + SC.BRANCHES_HAN[yg.branch],
       dayStem: SC.STEMS[saju.day.stem], dayStemHan: SC.STEMS_HAN[saju.day.stem], yinyang,
       godName, branchElem: row.branchElem, stage: row.stage, tier: row.tier,
+      system: T.SYSTEMS[godName], yearName: yearNameOf(inp.year),
       verdict, verdictLabel: T.VERDICTS[verdict].label, verdictSub: T.VERDICTS[verdict].sub,
       ys: { 용신: ys.yongsin, 희신: ys.huisin, 병신: ys.gisin, 약신: ys.gusin },
       keywords: god.keywords, motto: god.motto,
@@ -145,5 +150,5 @@
     return 'ny1-' + Array.from(new Uint8Array(buf)).slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  root.NewYearCore = { analyze, yearRange, kindOf, priceOf, encodeOrder, decodeOrder, orderHash, fill, firstSentence, verdictOf, monthsOf };
+  root.NewYearCore = { analyze, yearRange, kindOf, priceOf, encodeOrder, decodeOrder, orderHash, fill, firstSentence, verdictOf, monthsOf, yearNameOf };
 })(typeof window !== 'undefined' ? window : globalThis);
