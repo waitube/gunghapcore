@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>궁합코어</title>
+  <link>https://gunghapcore.kr/</link>
+  <atom:link href="https://gunghapcore.kr/rss.xml" rel="self" type="application/rss+xml"/>
+  <description>연인·직장·가족까지 사주로 보는 무료 궁합</description>
+  <language>ko</language>
+  <lastBuildDate>Sat, 05 Dec 2026 12:00:00 +0900</lastBuildDate>
+  <item>
+    <title>궁합코어 — 연인·직장·가족까지 사주로 보는 무료 궁합</title>
+    <link>https://gunghapcore.kr/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/</guid>
+    <description>연인·부부는 물론 상사와 나, 대표와 직원, 함께 일할 동료까지. 두 사람의 생년월일시로 8개 축 사주 궁합을 무료로 확인하세요.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>직장 상사 궁합 — 사주로 보는 상사와 나의 관계 | 궁합코어</title>
+    <link>https://gunghapcore.kr/boss/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/boss/</guid>
+    <description>상사와 자꾸 부딪친다면 사주로 두 사람의 기운을 비교해 보세요. 생년월일시만 넣으면 직장 상사 궁합을 8개 축으로 무료로 볼 수 있어요.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>부부 궁합 — 사주로 보는 남편·아내 궁합 무료 | 궁합코어</title>
+    <link>https://gunghapcore.kr/couple/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/couple/</guid>
+    <description>결혼한 부부, 예비 신랑·신부의 사주 궁합을 8개 축으로 무료로 확인하세요. 서로 힘이 되는 해와 조심할 해까지 볼 수 있어요.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>썸 궁합·소개팅 궁합 — 그 사람과 나, 사주로 미리 보기 | 궁합코어</title>
+    <link>https://gunghapcore.kr/some/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/some/</guid>
+    <description>썸 타는 사람, 소개받을 사람과의 궁합을 사주로 미리 확인해 보세요. 생년월일만 알면 무료로 볼 수 있어요.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>고부 궁합·시댁 궁합 — 시어머니와 나, 장인장모와 나 | 궁합코어</title>
+    <link>https://gunghapcore.kr/inlaw/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/inlaw/</guid>
+    <description>시어머니, 시아버지, 장인·장모와의 관계를 사주로 풀어 보세요. 생년월일시만 넣으면 고부 궁합을 무료로 확인할 수 있어요.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>부모 자녀 궁합 — 엄마·아빠와 아이의 사주 궁합 | 궁합코어</title>
+    <link>https://gunghapcore.kr/family/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/family/</guid>
+    <description>부모와 자녀의 사주 궁합을 무료로 확인하세요. 아이의 타고난 기운과 부모가 도와줄 수 있는 방향을 알려 드려요.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>동업 궁합 — 함께 사업할 사람과 사주 궁합 | 궁합코어</title>
+    <link>https://gunghapcore.kr/partner/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/partner/</guid>
+    <description>동업자, 공동 창업자와의 사주 궁합을 확인하세요. 역할 분담과 갈등 패턴, 함께 일하기 좋은 해를 8개 축으로 보여 드려요.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>예시 상세 리포트 — 가상의 두 사람 | 궁합코어</title>
+    <link>https://gunghapcore.kr/sample/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/sample/</guid>
+    <description>궁합코어 상세 리포트(9,900원)가 어떤 내용인지 가상의 두 사람으로 미리 보는 예시입니다.</description>
+    <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+</channel>
+</rss>
