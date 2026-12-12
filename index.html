@@ -313,6 +313,12 @@ select.inp option{background:var(--sheet)}
 .demo-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(255,122,89,.15);color:var(--care);margin-left:6px;vertical-align:3px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hook{margin:14px 0 4px;padding:16px 16px 14px;border:1.5px solid var(--purple-hi);border-radius:16px;background:linear-gradient(180deg,rgba(201,162,255,.14),rgba(201,162,255,.04))}
+.hook-k{margin:0 0 8px;font-weight:800;color:var(--ink);font-size:15px}
+.hook ul{margin:0 0 12px;padding-left:18px;color:var(--ink-2);font-size:14px;line-height:1.7}
+.hook li b{color:var(--ink)}.hook li small{display:block;font-size:12px;opacity:.75}
+.hook .btn{width:100%}
+.hook-s{display:block;text-align:center;margin-top:10px;font-size:14px;font-weight:700;color:var(--neon);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -566,8 +572,10 @@ select.inp option{background:var(--sheet)}
 
   /* ---------- 단계 이동 ---------- */
   const views = ['v1','v2','v3','v4','v5'];
+  const seenStep = {};
   function go(n){
     const prev = st.step; st.step = n;
+    if(n<=3 && n!==prev && !seenStep[n]){ seenStep[n]=1; track('step_view',{step:n, rel:st.rel}); }
     views.forEach((id,i) => {
       const el = $(id), on = i+1===n;
       el.classList.toggle('on', on);
@@ -591,8 +599,8 @@ select.inp option{background:var(--sheet)}
   }
   $('next').addEventListener('click', () => {
     if(st.step===1) return go(2);
-    if(st.step===2){ const p = readPerson('A'); if(p.error){ $('errA').textContent=p.error; return; } $('errA').textContent=''; return go(3); }
-    if(st.step===3){ const p = readPerson('B'); if(p.error){ $('errB').textContent=p.error; return; } $('errB').textContent=''; return analyzeNow(readPerson('A'), p, false); }
+    if(st.step===2){ const p = readPerson('A'); if(p.error){ $('errA').textContent=p.error; track('form_error',{step:2}); return; } $('errA').textContent=''; return go(3); }
+    if(st.step===3){ const p = readPerson('B'); if(p.error){ $('errB').textContent=p.error; track('form_error',{step:3}); return; } $('errB').textContent=''; return analyzeNow(readPerson('A'), p, false); }
     if(st.step===5){ track('unlock_click',{from:'dock'}); openSheet(); }
   });
   $('back').addEventListener('click', () => { if(st.step===5) return go(3); if(st.step>1) go(st.step-1); });
@@ -703,6 +711,19 @@ select.inp option{background:var(--sheet)}
         </div>
         <p class="overall">${esc(fixNa(result.overallNote))}</p>
       </div>
+      ${isSample ? '' : (()=>{ const lk = all.filter(a=>!FREE_OPEN.includes(a.key));
+        const n = k => lk.filter(a=>a.tier===k).length;
+        const yr = years.slice(1,4).map(y=>y.yr);
+        return `<div class="hook">
+        <p class="hook-k">🔒 ${esc(A.name==='나'?'나':A.name+' 님')}과 ${esc(B.name)} 님, 아직 못 본 결과</p>
+        <ul>
+          <li><b>잠긴 ${lk.length}개 축</b> · 우호 ${n('우호')} · 중립 ${n('중립')} · <span style="color:var(--care)">주의 ${n('주의')}</span> <small>어느 축인지는 리포트에서</small></li>
+          <li><b>${yr[0]}~${yr[yr.length-1]}년</b> 두 사람에게 오는 흐름</li>
+          <li><b>부딪힐 때 푸는 법</b> · 두 사람만을 위한 관계 처방</li>
+        </ul>
+        <button type="button" class="btn btn-purple" id="hookBtn">${esc(B.name)} 님과의 상세 리포트 보기 · ${won(PRICE)}</button>
+        <a class="hook-s" id="hookSample" href="sample/" target="_blank" rel="noopener">먼저 예시 리포트 전체 무료로 보기 ›</a>
+      </div>`; })()}
       ${isSample ? '<p class="sample">위는 예시 결과예요. 내 궁합은 아래 “다시 입력하기”로 볼 수 있어요.</p>' : `
       <div class="share-top">
         <p>${esc(B.name)}도 자기 생년월일시로 같은 궁합을 볼 수 있어요.<br>생년월일은 링크에 담기지 않아요.</p>
@@ -799,6 +820,8 @@ select.inp option{background:var(--sheet)}
       b.parentNode.classList.toggle('open');
     }));
     $('unlockBtn').addEventListener('click', () => { track('unlock_click',{from:'lock_box'}); openSheet(); });
+    if($('hookBtn')){ $('hookBtn').addEventListener('click', () => { track('unlock_click',{from:'hook'}); openSheet(); });
+      $('hookSample').addEventListener('click', () => track('sample_open',{from:'hook'})); }
     $('shareBtn').addEventListener('click', () => shareResult('bottom', $('shareBtn')));
     if($('shareTop')) $('shareTop').addEventListener('click', () => shareResult('top', $('shareTop')));
     if(!isSample) kakaoPreload();
