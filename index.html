@@ -1020,6 +1020,12 @@ select.inp option{background:var(--sheet)}
   else if(UIG.some(g => g.key===h)) setRel(lastInGroup[h]);
   renderRels(); syncLabels(); go(1);
   if(window.__payFail){ $('pickNow').innerHTML = `<span style="color:var(--care)">${esc(window.__payFail)}</span>`; }
+  // 신년운세(2027/)에서 넘어온 경우: 내 생년월일 미리 채우기
+  try{ const me = JSON.parse(sessionStorage.getItem('gc_me')||'null');
+    if(me && me.date){ const [yy,mo,dd] = me.date.split('-').map(Number);
+      $('yearA').value = yy; $('monthA').value = mo; $('dayA').value = dd; if(me.name) $('nameA').value = me.name;
+      if(me.time){ const [th,tm] = me.time.split(':').map(Number); $('hhA').value = th; $('mmA').value = tm; } else $('unkA').checked = true;
+      track('prefill_me'); } }catch(e){}
   ['A','B'].forEach(refresh);
 })();
 </script>
