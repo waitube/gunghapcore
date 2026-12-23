@@ -15,6 +15,7 @@
 
    * 원본 saju-core.html에서 계산 로직을 옮긴 공통 엔진입니다.
    * 통일본 v2026.11.26 (SCM·gunghapcore·평생앱 공용) — 아래 항목이 확정 반영됨
+   *  - 2026.12.23: 지지 십성의 음양은 지장간 본기로 판단 (子=癸, 亥=壬, 巳=丙, 午=丁)
      ① 자시는 정자시로 고정 (23:30부터 다음날 일주, jasiMode 인자는 무시)
      ② 시지는 한국 표준시 30분 보정 (자시 23:30~01:29 … 해시 21:30~23:29)
      ③ 희신 = 용신을 생하는 오행 (whoGenerates(yongsin))
@@ -445,6 +446,12 @@ const STAGE_TIER = {
   "사":"약","묘":"약","절":"약","태":"약","양":"약",
 };
 
+// 지지의 음양은 지장간 본기(本氣) 천간으로 판단 (대표님 기준 2026.12.23)
+//  子=癸(음) 亥=壬(양) 巳=丙(양) 午=丁(음), 나머지 지지는 순서 음양과 본기 음양이 같음
+//  예) 子: 戊 일간이면 정재, 己 일간이면 편재
+const BRANCH_MAIN_STEM = [9,5,0,1,4,2,3,5,6,7,4,8]; // 자축인묘진사오미신유술해 → 癸己甲乙戊丙丁己庚辛戊壬
+function branchIsYang(branchIdx){ return BRANCH_MAIN_STEM[branchIdx]%2===0; }
+
 // 십신(十神) 세분화: 음양까지 비교하여 10가지로 분류 (전통 명리학 공개 이론)
 function tenGod10(dayStemIdx, targetElem, targetEven){
   const dayElem = STEM_ELEM[dayStemIdx];
@@ -511,7 +518,7 @@ function analyzeDaewoonCareer(saju, ys){
     const stemElem = STEM_ELEM[gz.stem];
     // 흐르는 운은 지지 기준 (2026.11.07 확정): 십신·용신 판정 모두 대운 지지의 오행으로
     const branchElem = BRANCH_ELEM[gz.branch];
-    const god10 = tenGod10(saju.day.stem, branchElem, gz.branch%2===0);
+    const god10 = tenGod10(saju.day.stem, branchElem, branchIsYang(gz.branch));
     const group5 = GROUP5[god10];
     const stage = twelveStage(saju.day.stem, gz.branch); // 일간 기준 대운 지지의 12운성
     const tier = STAGE_TIER[stage];
@@ -545,7 +552,7 @@ function analyzeSewoonFlow(saju, ys, startYear, count){
     const stemElem = STEM_ELEM[stem];
     // 흐르는 운은 지지 기준 (2026.11.07 확정)
     const branchElem = BRANCH_ELEM[branch];
-    const god10 = tenGod10(saju.day.stem, branchElem, branch%2===0);
+    const god10 = tenGod10(saju.day.stem, branchElem, branchIsYang(branch));
     const group5 = GROUP5[god10];
     const stage = twelveStage(saju.day.stem, branch);
     const tier = STAGE_TIER[stage];
@@ -683,11 +690,11 @@ function analyzePillarStrength(saju, hasTime){
     // 간지 유틸
     gzFromIndex, findGZIndex,
     // 사주 산출 (+ 서머타임·옛 표준시 보정)
-    computeSaju, normalizeToKST, ENGINE_VERSION: 'v2026.11.26',
+    computeSaju, normalizeToKST, ENGINE_VERSION: 'v2026.11.26b',
     // 용신(억부·조후·통관·병약) 분석
     computeYongsin,
     // 십신 / 12운성
-    tenGod10, twelveStage,
+    tenGod10, branchIsYang, BRANCH_MAIN_STEM, twelveStage,
     // 신살
     analyzeSinsal,
     // 통근 강도 / 대운 진로 / 세운 흐름

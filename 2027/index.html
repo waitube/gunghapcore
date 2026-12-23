@@ -144,7 +144,7 @@ h2{font-size:17px;margin:0 0 10px}
     const out = [];
     for(let i=0;i<12;i++){
       const br = (2+i)%12, stem = (8+i)%10, el = SC.BRANCH_ELEM[br];
-      const god = SC.tenGod10(saju.day.stem, el, br%2===0), tier = { '장생':1,'관대':1,'건록':1,'제왕':1,'사':-1,'묘':-1,'절':-1,'태':-1,'양':-1 }[SC.twelveStage(saju.day.stem, br)] || 0;
+      const god = SC.tenGod10(saju.day.stem, el, SC.branchIsYang(br)), tier = { '장생':1,'관대':1,'건록':1,'제왕':1,'사':-1,'묘':-1,'절':-1,'태':-1,'양':-1 }[SC.twelveStage(saju.day.stem, br)] || 0;
       const al = el===ys.yongsin||el===ys.huisin ? 2 : el===ys.gisin ? -2 : 0;
       out.push({ mo: i<11 ? i+2 : 1, gz: SC.STEMS[stem]+SC.BRANCHES[br], god, score: al+tier });
     }
