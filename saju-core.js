@@ -14,11 +14,18 @@
      </script>
 
    * 원본 saju-core.html에서 계산 로직을 옮긴 공통 엔진입니다.
-   * 통일본 v2026.11.26 (SCM·gunghapcore·평생앱 공용) — 아래 항목이 확정 반영됨
-   *  - 2026.12.23: 지지 십성의 음양은 지장간 본기로 판단 (子=癸, 亥=壬, 巳=丙, 午=丁)
+   * 통일본 v2026.12.23 (SCM·gunghapcore·평생앱 공용) — 아래 항목이 확정 반영됨
+   *  - 지지 십성의 음양은 지장간 본기로 판단: 子=癸, 亥=壬, 巳=丙, 午=丁 (2026.12.23)
      ① 자시는 정자시로 고정 (23:30부터 다음날 일주, jasiMode 인자는 무시)
      ② 시지는 한국 표준시 30분 보정 (자시 23:30~01:29 … 해시 21:30~23:29)
      ③ 희신 = 용신을 생하는 오행 (whoGenerates(yongsin))
+        단, 너무 왕한 오행(원국 최강, 동점 1위 포함)은 희신으로 쓰지 않음 → 왕신을 극하거나 설기하는 다른 오행으로 대체,
+        대체할 오행이 없으면 huisin = null (2026.12.20 확정 · huisinNote에 사유)
+     ⑨ 조화 용신 (2026.12.20 확정, 기본값): 왕신이 전체 세력의 45% 이상으로 '너무 왕할 때'만 적용.
+        왕신을 극하는 오행이 충분하면(세력 2 이상) 그 오행이 용신, 약하거나 없으면 왕신이 극하는 오행이 용신.
+        원칙: 왕한 오행은 병신이거나 병신을 생하는 오행 (설기 오행은 용신으로 쓰지 않음).
+        종격: 너무 왕한데 왕신을 극하는 오행이 원국에 전혀 없으면 왕신을 따름(종왕·종강·종아·종재·종살격, 용신 = 왕신).
+        너무 왕하지 않으면 아래 ④·⑦ 등 억부 규칙 그대로. 희신 = 용신을 생하는 오행(너무 왕한 오행이면 교체).
      ④ 신약 + 관성이 최강 오행이면 비겁(일간 오행)을 용신으로 (통관보다 우선)
      ⑤ 서머타임·표준시 변경 보정 (1948~51, 1955~60, 1987~88 서머타임 / 1954.3~1961.8 UTC+8:30)
         → 입력은 "그때 시계가 가리킨 시각". 엔진이 동경135도(UTC+9) 기준 시각으로 바꾼 뒤 계산 (2026.11.07 확정)
@@ -309,6 +316,19 @@ function detectYukhap(branchPositions){
   return { bonus, notes };
 }
 
+// 용신 규칙: 'harmony' = 조화 용신(2026.12.20 기본값), 'legacy' = 이전 억부 규칙(v2026.11.26)
+let YONGSIN_RULE = 'harmony';
+// 조화 용신에서 '충분하다'고 보는 세력 기준 (천간·지지 한 글자 = 1, 월지 = 2)
+let HARMONY_ENOUGH = 2;
+// '너무 왕하다' 기준: 왕신 세력이 전체의 45% 이상 (2026.12.20 확정)
+let HARMONY_RATIO = 0.45;
+function setYongsinRule(rule, enough, ratio){
+  if(rule === 'harmony' || rule === 'legacy') YONGSIN_RULE = rule;
+  if(typeof enough === 'number') HARMONY_ENOUGH = enough;
+  if(typeof ratio === 'number') HARMONY_RATIO = ratio;
+  return { rule: YONGSIN_RULE, enough: HARMONY_ENOUGH, ratio: HARMONY_RATIO };
+}
+
 function computeYongsin(saju, hasTime){
   const counts = {"목":0,"화":0,"토":0,"금":0,"수":0};
   counts[STEM_ELEM[saju.year.stem]]++;
@@ -360,44 +380,107 @@ function computeYongsin(saju, hasTime){
   const gwanElem = whoControls(dayElem);
   const jaeElem = CONTROLS[dayElem];                 // 일간이 극하는 오행 = 재성
   const bigeopOthers = counts[dayElem] - 1;          // 일간 자신을 뺀 비겁 세력
-  let yongsin, reason;
-  // ⑦ 재다신약 (2026.11.26 확정): 재를 극하는 비겁을 용신으로 (희신은 비겁을 생하는 인성).
-  //    일간 말고 비겁이 없으면, 재의 기운을 빼주는(설기) 관성을 용신으로.
-  //    (인성은 왕한 재에 극을 당해 힘을 못 쓴다 — 재극인)
-  const jaeda = !isStrong && strongest === jaeElem && (bigeopOthers > 0 || counts[gwanElem] > 0);
-  if(jaeda && bigeopOthers > 0){
-    yongsin = dayElem;
-    reason = `재다신약 — 가장 강한 ${strongest}(재성)에 일간이 눌려 있고, 인성은 재에 극을 당해 힘을 못 씁니다. 재를 직접 막아 주는 ${dayElem}(비겁)을 용신으로, 비겁을 생하는 인성을 희신으로 삼습니다.`;
-  } else if(jaeda){
-    yongsin = gwanElem;
-    reason = `재다신약 — 일간 말고는 비겁이 없어, 왕한 ${strongest}(재성)의 기운을 빼 주는(설기) ${gwanElem}(관성)을 용신으로 삼습니다.`;
-  } else if(!isStrong && strongest === gwanElem){
-    yongsin = dayElem;
-    reason = `신약 사주 — 가장 강한 ${strongest}(관성)이 일간 ${dayElem}을 극해 약하게 만들고 있으므로, 눌린 ${dayElem}(비겁)을 용신으로 삼아 직접 힘을 세웁니다.`;
-  } else if(tonggwan && counts[tonggwan.mediator] > 0){
-    yongsin = tonggwan.mediator;
-    reason = `통관 우선 — ${tonggwan.note}`;
-  } else if(isStrong){
-    const controller = whoControls(strongest);
-    if(counts[controller] > 0){
-      yongsin = controller;
-      reason = `신강 사주 — 가장 강한 ${strongest} 기운을 직접 제어하는 ${controller} 기운을 억부용신으로 삼습니다.`;
+  let yongsin, reason, harmony = null;
+  const wangRatio = total > 0 ? counts[strongest] / total : 0;
+  const tooStrong = YONGSIN_RULE === 'harmony' && wangRatio >= HARMONY_RATIO;
+  if(tooStrong){
+    // ---- 조화 용신 (대표님 이론 2026.12.20 확정) — 왕신이 '너무 왕할 때'(전체 세력의 HARMONY_RATIO 이상)만 적용 ----
+    //  · 왕신을 극하는 오행이 원국에 충분하면(세력 HARMONY_ENOUGH 이상) 그 오행을 용신으로.
+    //  · 극하는 오행이 약하면(0 초과, 2 미만), 왕신이 극하는 오행을 용신으로 (왕신 = 병신).
+    //  · 극하는 오행이 전혀 없으면 종격 — 왕신을 따라 왕신 자체가 용신.
+    //  · 원칙: 왕한 오행은 병신이거나 병신을 생하는 오행이어야 한다.
+    //      극 용신 → 병신은 설기 오행, 왕신이 그 병신을 생함 / 왕신이 극하는 오행 용신 → 왕신이 곧 병신.
+    //    (설기 오행을 용신으로 쓰면 왕신이 병신의 생을 받는 쪽이 되어 원칙에 어긋나므로 용신으로 쓰지 않는다.
+    //     설기 오행은 '왕신이 극하는 오행' 용신일 때 자연스럽게 희신이 된다.)
+    //  · 너무 왕하지 않으면 아래 억부 규칙(이전 방식)을 그대로 쓴다. 예: 1974.4.10 23:40 — 토 30% → 수 용신·금 희신.
+    const wang = strongest;
+    const wangSide = elementRelationGroup(dayElem, wang);
+    const geuk = whoControls(wang), target = CONTROLS[wang];
+    const enough = counts[geuk] >= HARMONY_ENOUGH;
+    const fmt = n => Math.round(n*100)/100;
+    const eul = el => (el==='목'||el==='금') ? `${el}을` : `${el}를`;
+    // 종격 판정 때 극하는 오행이 비겁이면 일간 자신은 세지 않음 (종재격: 일간 말고 비겁이 없을 때)
+    const geukForJong = counts[geuk] - (geuk === dayElem ? 1 : 0);
+    if(geukForJong <= 0){
+      // ---- 종격(從格) (대표님 이론 2026.12.20 확정) ----
+      // 태왕·태약(왕신이 너무 왕함)이면서 왕신을 극하는 오행이 원국에 전혀 없을 때만 종격. 극하는 오행이 있으면 종격이 아니다.
+      // 용신 = 왕신을 따름: 비겁 → 종왕격, 인성 → 종강격, 식상 → 종아격, 재성 → 종재격, 관성 → 종살격
+      const JONG = {"비겁":"종왕격","인성":"종강격","식상":"종아격","재성":"종재격","관성":"종살격"};
+      yongsin = wang;
+      reason = `종격(${JONG[wangSide]}) — 원국에서 ${wang}(${wangSide}) 기운이 전체 세력의 ${Math.round(wangRatio*100)}%로 너무 왕하고, `
+        + `${wang}을(를) 극하는 ${geuk} 기운이 원국에 ${geuk === dayElem ? '일간 말고는 ' : ''}전혀 없어 왕한 기운을 따릅니다. ${eul(wang)} 용신으로 삼습니다.`;
+      reason = reason.replace(/(목|금)을\(를\)/g,'$1을').replace(/(화|토|수)을\(를\)/g,'$1를');
+      harmony = { jong: JONG[wangSide], wang, wangSide, ratio: wangRatio, geuk, target, enough:false, threshold: HARMONY_ENOUGH, ratioThreshold: HARMONY_RATIO };
     } else {
-      yongsin = GENERATES[strongest];
-      reason = `신강 사주이나 ${strongest}을 극하는 오행이 원국에 없어, 대신 ${strongest}의 기운을 자연스럽게 빼주는(설기) ${GENERATES[strongest]} 기운을 용신으로 삼습니다.`;
+    yongsin = enough ? geuk : target;
+    reason = `조화 용신 — 원국에서 ${wang}(${wangSide}) 기운이 전체 세력의 ${Math.round(wangRatio*100)}%로 너무 왕합니다. `
+      + (enough
+        ? `왕한 ${wang}을(를) 극하는 ${geuk} 기운이 원국에 충분해(세력 ${fmt(counts[geuk])}) ${eul(geuk)} 용신으로 삼습니다.`
+        : `왕한 ${wang}을(를) 극하는 ${geuk} 기운이 약해(세력 ${fmt(counts[geuk])}), ${wang}이(가) 극하는 ${eul(target)} 용신으로 삼고 ${wang}을(를) 병신으로 봅니다.`);
+    reason = reason.replace(/(목|금)이\(가\)/g,'$1이').replace(/(화|토|수)이\(가\)/g,'$1가').replace(/(목|금)을\(를\)/g,'$1을').replace(/(화|토|수)을\(를\)/g,'$1를');
+    harmony = { wang, wangSide, ratio: wangRatio, geuk, target, enough, threshold: HARMONY_ENOUGH, ratioThreshold: HARMONY_RATIO };
     }
   } else {
-    if(counts[inseongElem] > 0){
-      yongsin = inseongElem;
-      reason = `신약 사주 — 일간을 생조하는 인성(${inseongElem}) 기운으로 힘을 보강합니다.`;
-    } else {
+    // ---- 억부 규칙(④·⑦ 등) — 왕신이 너무 왕하지 않거나 YONGSIN_RULE = 'legacy'일 때 사용 ----
+    // ⑦ 재다신약 (2026.11.26 확정): 재를 극하는 비겁을 용신으로 (희신은 비겁을 생하는 인성).
+    //    일간 말고 비겁이 없으면, 재의 기운을 빼주는(설기) 관성을 용신으로.
+    //    (인성은 왕한 재에 극을 당해 힘을 못 쓴다 — 재극인)
+    const jaeda = !isStrong && strongest === jaeElem && (bigeopOthers > 0 || counts[gwanElem] > 0);
+    if(jaeda && bigeopOthers > 0){
       yongsin = dayElem;
-      reason = `신약 사주이나 인성(${inseongElem})이 원국에 없어, 비겁(${dayElem})으로 직접 힘을 보강합니다.`;
+      reason = `재다신약 — 가장 강한 ${strongest}(재성)에 일간이 눌려 있고, 인성은 재에 극을 당해 힘을 못 씁니다. 재를 직접 막아 주는 ${dayElem}(비겁)을 용신으로, 비겁을 생하는 인성을 희신으로 삼습니다.`;
+    } else if(jaeda){
+      yongsin = gwanElem;
+      reason = `재다신약 — 일간 말고는 비겁이 없어, 왕한 ${strongest}(재성)의 기운을 빼 주는(설기) ${gwanElem}(관성)을 용신으로 삼습니다.`;
+    } else if(!isStrong && strongest === gwanElem){
+      yongsin = dayElem;
+      reason = `신약 사주 — 가장 강한 ${strongest}(관성)이 일간 ${dayElem}을 극해 약하게 만들고 있으므로, 눌린 ${dayElem}(비겁)을 용신으로 삼아 직접 힘을 세웁니다.`;
+    } else if(tonggwan && counts[tonggwan.mediator] > 0){
+      yongsin = tonggwan.mediator;
+      reason = `통관 우선 — ${tonggwan.note}`;
+    } else if(isStrong){
+      const controller = whoControls(strongest);
+      if(counts[controller] > 0){
+        yongsin = controller;
+        reason = `신강 사주 — 가장 강한 ${strongest} 기운을 직접 제어하는 ${controller} 기운을 억부용신으로 삼습니다.`;
+      } else {
+        yongsin = GENERATES[strongest];
+        reason = `신강 사주이나 ${strongest}을 극하는 오행이 원국에 없어, 대신 ${strongest}의 기운을 자연스럽게 빼주는(설기) ${GENERATES[strongest]} 기운을 용신으로 삼습니다.`;
+      }
+    } else {
+      if(counts[inseongElem] > 0){
+        yongsin = inseongElem;
+        reason = `신약 사주 — 일간을 생조하는 인성(${inseongElem}) 기운으로 힘을 보강합니다.`;
+      } else {
+        yongsin = dayElem;
+        reason = `신약 사주이나 인성(${inseongElem})이 원국에 없어, 비겁(${dayElem})으로 직접 힘을 보강합니다.`;
+      }
     }
-  }
 
+  }
   // ---- 희신/병신/약신: 용신 중심 4신 체계 (희신=용신을 생함, 병신=용신을 극함, 약신=병신을 극함) ----
-  const huisin = whoGenerates(yongsin);     // 용신을 생하는 오행 = 희신
+  // 희신 = 용신을 생하는 오행. 단 그것이 너무 왕한 오행이면(조화 용신에서 설기 용신일 때 등) 아래 규칙으로 교체.
+  //  ※ 극·설기 짝을 희신으로 쓰지 않는 이유: 설기 오행은 항상 극 오행을 극하므로, 극 용신에 설기 희신을 두면 희신 = 병신이 됨.
+  let huisin = whoGenerates(yongsin);
+  // 대표님 이론(2026.12.20 확정): 너무 왕한 오행(원국 최강 오행, 동점 1위 포함)은 희신으로 쓰지 않는다.
+  //   희신 후보가 최강 오행이면, 그 왕한 기운을 줄이는 다른 오행으로 바꾼다
+  //   (용신이 설기 오행이면 왕신을 극하는 오행, 용신이 극 오행이면 왕신을 설기하는 오행).
+  //   대체 후보도 최강 오행이거나 용신과 같으면 희신을 두지 않는다(null).
+  let huisinNote = "";
+  const topCount = counts[strongest];
+  const isTooStrong = el => el != null && counts[el] === topCount;
+  if(isTooStrong(huisin)){
+    const original = huisin;
+    const wang = original; // 희신 후보 = 왕신
+    const reducers = [whoControls(wang), GENERATES[wang]];   // 왕신을 극하는 오행, 설기하는 오행
+    const alt = reducers.find(el => el !== yongsin && !isTooStrong(el)) || null;
+    huisin = alt;
+    const iga = el => (el==='목'||el==='금') ? `${el}이` : `${el}가`;
+    const eulreul = el => (el==='목'||el==='금') ? `${el}을` : `${el}를`;
+    huisinNote = alt
+      ? `희신 후보인 ${iga(original)} 원국에서 가장 왕한 오행이라 희신으로 쓰지 않고, 왕한 ${original} 기운을 ${alt === whoControls(wang) ? '극해' : '설기해'} 주는 ${eulreul(alt)} 희신으로 삼습니다.`
+      : `희신 후보인 ${iga(original)} 원국에서 가장 왕한 오행이라 희신으로 쓰지 않습니다. 왕한 기운을 줄여 줄 다른 오행도 용신과 겹치거나 함께 왕해서 이 사주는 희신을 두지 않습니다.`;
+  }
   const gisin = whoControls(yongsin);       // 용신을 극하는 오행 = 병신
   const gusin = whoControls(gisin);         // 병신을 극하는 오행 = 약신
 
@@ -425,7 +508,8 @@ function computeYongsin(saju, hasTime){
 
   return {
     counts, total, isStrong, group1, group2, strongest, weakest,
-    yongsin, reason, huisin, gisin, gusin, tonggwan, byeongyak,
+    yongsinRule: YONGSIN_RULE, harmony,
+    yongsin, reason, huisin, huisinNote, gisin, gusin, tonggwan, byeongyak,
     samhapNotes: samhap.notes.concat(yukhap.notes), season, johuNote
   };
 }
@@ -690,7 +774,7 @@ function analyzePillarStrength(saju, hasTime){
     // 간지 유틸
     gzFromIndex, findGZIndex,
     // 사주 산출 (+ 서머타임·옛 표준시 보정)
-    computeSaju, normalizeToKST, ENGINE_VERSION: 'v2026.11.26b',
+    computeSaju, normalizeToKST, setYongsinRule, ENGINE_VERSION: 'v2026.12.23',
     // 용신(억부·조후·통관·병약) 분석
     computeYongsin,
     // 십신 / 12운성
