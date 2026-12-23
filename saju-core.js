@@ -674,7 +674,7 @@ function buildOverviewNarrative(saju, ys){
   const strongDesc = ys.isStrong
     ? "본인 스스로의 힘(비겁·인성)이 강한 신강 사주로, 주체적이고 자기 주도적인 경향이 두드러집니다."
     : "본인을 돕는 힘보다 소모되는 힘(식상·재성·관성)이 강한 신약 사주로, 주변 환경·관계 속에서 힘을 얻는 유형입니다.";
-  return `일간은 ${STEMS[saju.day.stem]}(${dayElem}) — ${ELEM_TRAIT[dayElem]} 기운을 타고났습니다. ${strongDesc} 오행 중 ${ys.strongest} 기운이 가장 강하고 ${ys.weakest} 기운이 가장 약해, 억부이론상 ${ys.yongsin} 기운을 용신으로 삼아 균형을 맞추는 것이 핵심 과제입니다.${ys.johuNote? ' '+ys.johuNote:''}`;
+  return `일간은 ${STEMS[saju.day.stem]}(${dayElem}) — ${ELEM_TRAIT[dayElem]} 기운을 타고났습니다. ${strongDesc} 오행 중 ${ys.strongest} 기운이 가장 강하고 ${ys.weakest} 기운이 가장 약하며, ${String(ys.reason||'').startsWith('종격')? '왕한 기운을 거스르지 않고 '+ys.yongsin+' 기운을 용신으로 따르는 것' : ys.yongsin+' 기운을 용신으로 삼아 균형을 맞추는 것'}이 핵심 과제입니다.${ys.johuNote? ' '+ys.johuNote:''}`;
 }
 
 /* ===================== 신살(神殺) 판정 (전통 명리학 공개 이론) ===================== */
