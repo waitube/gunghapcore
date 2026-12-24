@@ -128,6 +128,7 @@ h2{font-size:17px;margin:0 0 10px}
 
   // 해설 재료 (참고용 표현)
   const IMG = ['큰 나무','덩굴·꽃','태양','촛불','큰 산','논밭','바위','보석','바다','빗물'];
+  const ILGAN = ['gapmok','eulmok','byeonghwa','jeonghwa','mutto','gito','gyeonggeum','singeum','imsu','gyesu'];
   const EMO = ['🌳','🌱','☀️','🕯️','⛰️','🌾','🪨','💎','🌊','💧'];
   const KW = {
     '비겁': { k:'내 편을 모으는 해', s:'혼자보다 함께일 때 힘이 커져요', work:'동료·친구와 손잡으면 일이 커져요. 역할 나누기를 먼저 정해 두세요.', money:'함께 쓰는 돈이 늘 수 있어요. 빌려주는 돈은 금액을 정해 두세요.', rel:'오랜 친구와 다시 가까워지기 좋아요. 경쟁심은 살짝 내려놓기.', mind:'내 기준이 강해지는 해. 하루 한 번 남의 말 끝까지 듣기.' },
@@ -173,7 +174,7 @@ h2{font-size:17px;margin:0 0 10px}
         <p class="gl">올해 기운 · ${T[1]}${trend>0?' · 작년보다 상승 ↗':trend<0?' · 작년보다 차분 ↘':''}</p>
       </section>
       <section class="card">
-        <div class="me"><span class="em">${EMO[ds]}</span><p><b>${esc(who==='나'?'나는':who+'은')} ${IMG[ds]} 같은 ${SC.STEMS[ds]}${'목목화화토토금금수수'[ds]} 일간</b><br>2027년의 땅 기운 '미(未)'는 ${esc(who)}에게 <b>${row.god10}</b>의 기운이에요.</p></div>
+        <div class="me"><span class="em">${EMO[ds]}</span><p><b>${esc(who==='나'?'나는':who+'은')} ${IMG[ds]} 같은 ${SC.STEMS[ds]}${'목목화화토토금금수수'[ds]} 일간</b><br>2027년의 땅 기운 '미(未)'는 ${esc(who)}에게 <b>${row.god10}</b>의 기운이에요.<br><a style="color:var(--pur)" href="../ilgan/${ILGAN[ds]}/">${SC.STEMS[ds]}${'목목화화토토금금수수'[ds]} 일간의 성격과 궁합 보기 ›</a></p></div>
         <p class="pick">${A[0]} ${A[1]}</p>
       </section>
       <section class="card">

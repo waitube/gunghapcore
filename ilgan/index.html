@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="midnight"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>내 일간 찾기 — 사주 일간 10가지 성격과 궁합 | 궁합코어</title>
+<meta name="description" content="생년월일만 넣으면 내 일간을 바로 찾아 드려요. 갑목부터 계수까지 일간 10가지의 성격과 서로의 궁합을 쉬운 말로 정리했어요.">
+<link rel="canonical" href="https://gunghapcore.kr/ilgan/">
+<meta property="og:type" content="article"><meta property="og:url" content="https://gunghapcore.kr/ilgan/"><meta property="og:site_name" content="궁합코어">
+<meta property="og:title" content="내 일간 찾기 — 사주 일간 10가지 성격과 궁합 | 궁합코어"><meta property="og:description" content="생년월일만 넣으면 내 일간을 바로 찾아 드려요. 갑목부터 계수까지 일간 10가지의 성격과 서로의 궁합을 쉬운 말로 정리했어요.">
+<meta property="og:image" content="https://gunghapcore.kr/og-image-v2.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0A0F24"><link rel="icon" href="../icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="../styles.css">
+<style>
+.il-pair{padding:14px 0;border-top:1px solid rgba(255,255,255,.1)}
+.il-pair h3{font-size:16px;margin:0 0 4px}
+.il-pair p{margin:4px 0 0}
+.il-pair .tip{color:var(--ink-soft)}
+.il-hap{display:inline-block;font:700 12px/1.6 var(--sans);color:var(--seal);border:1px solid var(--seal);border-radius:99px;padding:0 8px;margin-left:6px;vertical-align:2px}
+.il-list{list-style:none;margin:0;padding:0}
+.il-list li{border-top:1px solid rgba(255,255,255,.1)}
+.il-list li:first-child{border-top:0}
+.il-list a{display:block;padding:12px 0;text-decoration:none;color:inherit}
+.il-list b{color:var(--seal);margin-right:8px}
+.il-row{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:8px}
+.il-row select,.il-find select{width:100%;font:inherit;font-size:16px;padding:12px 8px;border:1px solid;border-radius:12px}
+.il-find button{border:0;cursor:pointer}
+.il-out{margin-top:16px}
+.il-err{color:var(--hwa);min-height:1.4em;margin:8px 0 0}
+</style>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"일간과 띠는 어떻게 다른가요?","acceptedAnswer":{"@type":"Answer","text":"띠는 태어난 해의 글자이고, 일간은 태어난 날의 글자입니다. 사주에서는 일간을 나 자신으로 봅니다."}},{"@type":"Question","name":"태어난 시각을 몰라도 되나요?","acceptedAnswer":{"@type":"Answer","text":"네. 일간은 태어난 날만 알면 됩니다. 다만 밤 11시 30분 이후에 태어났다면 다음 날의 일간으로 봅니다."}}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"궁합코어","item":"https://gunghapcore.kr/"},{"@type":"ListItem","position":2,"name":"일간 10가지","item":"https://gunghapcore.kr/ilgan/"}]}]</script>
+<script src="../config.js"></script>
+<script src="../analytics.js"></script>
+</head><body>
+<header class="top"><div class="wrap">
+<div class="brand-row"><div class="seal-mark" aria-hidden="true">宮<br>合</div><div><p class="brand"><a href="../" style="color:inherit;text-decoration:none">궁합코어</a></p><p class="brand-sub">심명 사주코어 엔진</p></div></div>
+<h1 class="hero-title">내 일간 찾기</h1>
+<p class="lead">일간은 태어난 날의 첫 글자로, 사주에서 나 자신을 뜻합니다. 생년월일을 넣으면 열 가지 가운데 내가 무엇인지 바로 나옵니다.</p>
+</div></header>
+<main class="wrap guide">
+<section class="panel il-find" id="find"><h2>생년월일 넣기</h2>
+<label for="cal">달력</label><select id="cal"><option value="solar">양력</option><option value="lunar">음력</option><option value="leap">음력 윤달</option></select>
+<label for="y">생년월일</label><div class="il-row"><select id="y" aria-label="년"></select><select id="m" aria-label="월"></select><select id="d" aria-label="일"></select></div>
+<p class="il-err" id="err" role="alert"></p><button type="button" class="btn-seal" id="go">내 일간 보기</button>
+<div class="il-out" id="out" aria-live="polite"></div>
+<p class="muted small">계산은 이 화면에서만 하고 어디에도 저장하지 않아요. 밤 11시 30분 이후에 태어났다면 다음 날로 넣어 주세요.</p></section>
+<section class="panel"><h2>일간 10가지</h2><ul class="il-list"><li><a href="gapmok/"><b>갑목</b>큰 나무. 시작하는 힘이 좋고, 원칙이 분명해서 사람들이 기준으로 삼습니다.</a></li><li><a href="eulmok/"><b>을목</b>꽃과 덩굴. 분위기를 빨리 읽고, 사람과 환경에 맞춰 살아남는 힘이 있습니다.</a></li><li><a href="byeonghwa/"><b>병화</b>태양. 밝고 솔직하며, 식은 분위기를 다시 데우는 힘이 있습니다.</a></li><li><a href="jeonghwa/"><b>정화</b>촛불. 한 가지에 깊이 집중하고, 다른 사람의 작은 변화를 잘 알아챕니다.</a></li><li><a href="mutto/"><b>무토</b>큰 산. 급한 순간에도 침착해서 사람들이 믿고 기댑니다.</a></li><li><a href="gito/"><b>기토</b>논밭. 현실 감각이 좋고, 필요한 것을 필요한 만큼 챙겨 줍니다.</a></li><li><a href="gyeonggeum/"><b>경금</b>바위와 쇠. 결단이 빠르고, 해야 할 말을 피하지 않습니다.</a></li><li><a href="singeum/"><b>신금</b>보석. 감각이 섬세하고 완성도를 끝까지 챙깁니다.</a></li><li><a href="imsu/"><b>임수</b>바다와 강. 생각의 폭이 넓고, 처음 보는 상황에도 금방 적응합니다.</a></li><li><a href="gyesu/"><b>계수</b>빗물과 이슬. 눈치가 빠르고, 남이 말하지 않은 마음까지 헤아립니다.</a></li></ul></section>
+<section class="panel"><h2>자주 묻는 질문</h2><dl class="faq"><dt>일간과 띠는 어떻게 다른가요?</dt><dd>띠는 태어난 해의 글자이고, 일간은 태어난 날의 글자입니다. 사주에서는 일간을 나 자신으로 봅니다.</dd><dt>태어난 시각을 몰라도 되나요?</dt><dd>네. 일간은 태어난 날만 알면 됩니다. 다만 밤 11시 30분 이후에 태어났다면 다음 날의 일간으로 봅니다.</dd></dl></section>
+
+</main>
+<footer><div class="wrap"><p>궁합코어 · 심명 사주코어 엔진 · 와이튜브</p><p style="margin-top:8px">궁합코어의 모든 결과는 명리학 이론에 따른 참고용 해설이며, 관계의 결과를 보장하지 않습니다.</p><p style="margin-top:8px"><a href="../#terms">이용약관·환불</a> · <a href="../#privacy">개인정보 처리방침</a></p></div></footer>
+<script src="../lunar.js"></script>
+<script src="../saju-core.js"></script>
+<script>
+(function(){
+  var T=[["gapmok","갑목","큰 나무","숲에서 가장 높이 자라는 큰 나무입니다. 방향을 정하면 곧게 올라가고, 자란 만큼 그늘을 만들어 주변을 품습니다."],["eulmok","을목","꽃과 덩굴","바람에 휘어도 꺾이지 않는 꽃과 덩굴입니다. 막힌 담장을 만나면 부딪치는 대신 타고 올라 길을 찾습니다."],["byeonghwa","병화","태양","누구에게나 똑같이 비추는 태양입니다. 있는 자리가 환해지고, 숨기는 일에는 서툽니다."],["jeonghwa","정화","촛불","어두운 방을 밝히는 촛불입니다. 멀리 비추지는 않지만, 가까이 있는 사람은 오래 따뜻합니다."],["mutto","무토","큰 산","쉽게 흔들리지 않는 큰 산입니다. 찾아오는 사람을 가리지 않고, 한번 자리 잡으면 오래 그 자리를 지킵니다."],["gito","기토","논밭","곡식을 길러 내는 논밭입니다. 눈에 띄지 않아도, 곁에 있는 사람이 자라게 만듭니다."],["gyeonggeum","경금","바위와 쇠","아직 다듬지 않은 쇠와 단단한 바위입니다. 겉은 차가워 보여도 한번 맺은 의리는 쉽게 놓지 않습니다."],["singeum","신금","보석","세공을 마친 보석입니다. 작지만 또렷하게 빛나고, 흠집 하나도 그냥 지나치지 않습니다."],["imsu","임수","바다와 강","어디로든 흘러가는 큰 강과 바다입니다. 품이 넓고, 한곳에 가두면 답답해합니다."],["gyesu","계수","빗물과 이슬","소리 없이 스며드는 빗물과 이슬입니다. 드러나지 않게 다가와 필요한 곳을 적셔 줍니다."]];
+  var $=function(i){return document.getElementById(i)},SC=window.SajuCore,pad=function(n){return String(n).padStart(2,'0')};
+  var now=new Date().getFullYear(),h='<option value="">년</option>';
+  for(var y=now;y>=1930;y--)h+='<option value="'+y+'"'+(y===1990?' selected':'')+'>'+y+'년</option>';$('y').innerHTML=h;
+  h='<option value="">월</option>';for(var i=1;i<13;i++)h+='<option value="'+i+'">'+i+'월</option>';$('m').innerHTML=h;
+  h='<option value="">일</option>';for(i=1;i<32;i++)h+='<option value="'+i+'">'+i+'일</option>';$('d').innerHTML=h;
+  $('go').addEventListener('click',function(){
+    var y=+$('y').value,m=+$('m').value,d=+$('d').value,c=$('cal').value,err=$('err');err.textContent='';$('out').innerHTML='';
+    if(!y||!m||!d){err.textContent='생년월일을 모두 골라 주세요.';return}
+    if(c==='solar'){if(d>new Date(Date.UTC(y,m,0)).getUTCDate()){err.textContent=m+'월에는 '+d+'일이 없어요.';return}}
+    else{
+      var lc=new window.KoreanLunarCalendar(),leap=c==='leap';
+      if(!lc.setLunarDate(y,m,d,leap)){err.textContent='그 음력 날짜는 없는 날이에요.';return}
+      var s=lc.getSolarCalendar();lc.setSolarDate(s.year,s.month,s.day);var b=lc.getLunarCalendar();
+      if(b.year!==y||b.month!==m||b.day!==d||!!b.intercalation!==leap){err.textContent='그 음력 날짜는 없는 날이에요.';return}
+      y=s.year;m=s.month;d=s.day;
+    }
+    var t=T[SC.computeSaju(y,m,d,12,0,false,'M','unified').day.stem];
+    $('out').innerHTML='<h2>당신은 '+t[1]+' 일간, '+t[2]+'입니다</h2><p>'+t[3]+'</p><a class="btn-seal cta" href="'+t[0]+'/">'+t[1]+'의 성격과 궁합 보기</a><a class="btn-line" href="../#love" id="toG">그 사람과 궁합 보기</a>';
+    try{sessionStorage.setItem('gc_me',JSON.stringify({name:'',date:y+'-'+pad(m)+'-'+pad(d),time:''}))}catch(e){}
+    window.gcTrack&&gcTrack('ilgan_find',{stem:t[0]});
+    $('toG').addEventListener('click',function(){window.gcTrack&&gcTrack('ilgan_cta',{stem:t[0],from:'find'})});
+  });
+})();
+</script>
+</body></html>
