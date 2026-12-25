@@ -259,8 +259,9 @@ select.inp option{background:var(--sheet)}
 .yr-h span{font-size:13px;color:var(--ink-3)}
 .yr-h .lb{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--neon-soft);color:var(--neon)}
 .yr p{font-size:14px;line-height:1.7;color:var(--ink-2);margin-top:8px}
-.yr-lock{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;border:1px solid var(--line);margin-top:8px;font-size:14px;color:var(--ink-3)}
+.yr-lock{width:100%;background:none;font-family:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;border:1px solid var(--line);margin-top:8px;font-size:14px;color:var(--ink-3)}
 .yr-lock b{color:var(--ink-2)}
+.yr-lock .go{color:var(--purple-hi);font-weight:700}
 
 .prices{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:18px;font-size:12.5px;color:var(--ink-3)}
 .prices b{color:var(--ink)}
@@ -283,6 +284,12 @@ select.inp option{background:var(--sheet)}
 .dim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;width:100%;max-width:440px;bottom:0;z-index:21;background:var(--sheet);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,105%);transition:transform .42s cubic-bezier(.2,.9,.2,1);max-height:88%;overflow-y:auto}
 .sheet{visibility:hidden}
+.inside{list-style:none;margin:0 0 14px;padding:0;font-size:14px;line-height:1.75;color:var(--ink-2)}
+.inside li::before{content:"✓";color:var(--neon);font-weight:900;margin-right:8px}
+.inside b{color:var(--ink)}
+.sview{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
+.sview button{flex:none;min-height:48px;padding:0 18px;border:0;border-bottom:1px solid var(--line);background:var(--sheet);color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.sview iframe{flex:1;width:100%;border:0}
 .sheet.on{transform:translate(-50%,0);visibility:visible}
 .handle{width:44px;height:5px;border-radius:5px;background:#3A4266;margin:0 auto 18px}
 .sheet h3{font-size:20px;font-weight:900}
@@ -399,7 +406,13 @@ select.inp option{background:var(--sheet)}
     <div class="handle"></div>
     <h3 id="sheetT">상세 리포트 열기<span class="demo-tag" id="demoTag">미리보기</span></h3>
     <p class="who-line" id="sheetWho"></p>
-    <div class="price"><span>6개 축 풀이 · 10년 흐름 · 관계 처방</span><b id="sheetPrice"></b></div>
+    <ul class="inside">
+      <li><b id="sheetScene">부딪히기 쉬운 장면과 푸는 방법</b></li>
+      <li>잠긴 6개 축의 결과와 풀이</li>
+      <li>앞으로 10년, 함께 보는 흐름</li>
+      <li>서로에게 힘이 되는 관계 처방</li>
+    </ul>
+    <div class="price"><span>한 번 결제 · 기간 제한 없이 다시 보기</span><b id="sheetPrice"></b></div>
     <div class="pay">
       <label><input type="radio" name="pm" value="card" checked><span class="pn"><b>카드 · 간편결제</b><small>토스페이먼츠 · 결제 즉시 리포트 열림</small></span></label>
       <label><input type="radio" name="pm" value="transfer"><span class="pn"><b>계좌이체</b><small>토스 퀵계좌이체 · 결제 즉시 리포트 열림</small></span></label>
@@ -706,6 +719,8 @@ select.inp option{background:var(--sheet)}
     return s + '</svg>';
   }
 
+  // 8개 축이 모두 우호면 리포트에 '부딪히는 장면'이 나오지 않으므로 그렇게 약속하지 않습니다 (gunghap-report.js scenesHTML 과 같은 기준)
+  const sceneLabelOf = all => all.every(a => a.tier==='우호') ? '편한 사이일수록 챙길 점' : '부딪히기 쉬운 장면과 푸는 방법';
   function renderResult(an, isSample){
     const { A, B, result, years, rel } = an;
     const r = RELS[rel];
@@ -753,7 +768,7 @@ select.inp option{background:var(--sheet)}
         <ul>
           <li><b>잠긴 ${lk.length}개 축</b> · 우호 ${n('우호')} · 중립 ${n('중립')} · <span style="color:var(--care)">주의 ${n('주의')}</span> <small>어느 축인지는 리포트에서</small></li>
           <li><b>${yr[0]}~${yr[yr.length-1]}년</b> 두 사람에게 오는 흐름</li>
-          <li><b>부딪힐 때 푸는 법</b> · 두 사람만을 위한 관계 처방</li>
+          <li><b>${sceneLabelOf(all)}</b>, 관계 처방</li>
         </ul>
         <button type="button" class="btn btn-purple" id="hookBtn">${esc(B.name)} 님과의 상세 리포트 보기 · ${won(PRICE)}</button>
         <a class="hook-s" id="hookSample" href="sample/" target="_blank" rel="noopener">먼저 예시 리포트 전체 무료로 보기 ›</a>
@@ -808,7 +823,7 @@ select.inp option{background:var(--sheet)}
           <div class="yr-h"><b>${y0.yr}</b><span>${esc(y0.gz)}년</span><span class="lb">${esc(y0.label)}</span></div>
           <p>${esc(y0.text)}</p>
         </div>
-        ${years.slice(yi+1,yi+4).map(y => `<div class="yr-lock"><span><b>${y.yr}</b> · ${esc(y.gz)}년</span><span>🔒 상세 리포트</span></div>`).join('')}
+        ${years.slice(yi+1,yi+4).map(y => `<button type="button" class="yr-lock"><span><b>${y.yr}</b> · ${esc(y.gz)}년</span><span class="go">🔒 상세 리포트 ›</span></button>`).join('')}
       </div>
 
       <div class="share-row">
@@ -832,9 +847,10 @@ select.inp option{background:var(--sheet)}
       if(b.dataset.lock){ track('unlock_click',{from:'axis'}); return openSheet(); }
       b.parentNode.classList.toggle('open');
     }));
+    $('v5').querySelectorAll('.yr-lock').forEach(b => b.addEventListener('click', () => { track('unlock_click',{from:'year'}); openSheet(); }));
     if($('unlockBtn')) $('unlockBtn').addEventListener('click', () => { track('unlock_click',{from:'lock_box'}); openSheet(); });
     if($('hookBtn')){ $('hookBtn').addEventListener('click', () => { track('unlock_click',{from:'hook'}); openSheet(); });
-      $('hookSample').addEventListener('click', () => track('sample_open',{from:'hook'})); }
+      $('hookSample').addEventListener('click', e => { e.preventDefault(); track('sample_open',{from:'hook'}); openSample(); }); }
     $('shareBtn').addEventListener('click', () => shareResult('bottom', $('shareBtn')));
     if($('shareTop')) $('shareTop').addEventListener('click', () => shareResult('top', $('shareTop')));
     if(!isSample) kakaoPreload();
@@ -842,6 +858,7 @@ select.inp option{background:var(--sheet)}
     $('consultBtn').addEventListener('click', () => openSheet('csheet'));
     $('retry').addEventListener('click', () => go(1));
     $('retry2').addEventListener('click', () => { track('retry'); go(1); });
+    $('sheetScene').textContent = sceneLabelOf(all);
     $('sheetWho').textContent = `${A.name} × ${B.name} · ${r.label}`;
   }
 
@@ -949,12 +966,36 @@ select.inp option{background:var(--sheet)}
   }
   function closeSheet(){ $('dim').classList.remove('on'); ['sheet','csheet'].forEach(x => $(x).classList.remove('on')); openId = null; }
   $('dim').addEventListener('click', closeSheet);
+
+  /* 결과 화면에서 여는 예시 리포트: 내 결과를 잃지 않도록 같은 화면 위에 띄웁니다.
+     예시 끝의 버튼(sample/index.html)이 메시지를 보내면 예시를 닫고 결제 창을 엽니다. */
+  let sview = null;
+  function openSample(){
+    if(sview) return;
+    sview = document.createElement('div');
+    sview.className = 'sview'; sview.setAttribute('role','dialog'); sview.setAttribute('aria-modal','true'); sview.setAttribute('aria-label','예시 리포트');
+    sview.innerHTML = '<button type="button">‹ 내 궁합 결과로 돌아가기</button><iframe title="예시 리포트" src="sample/index.html#result"></iframe>';
+    sview.firstElementChild.addEventListener('click', () => closeSample());
+    document.body.appendChild(sview); document.body.style.overflow = 'hidden';
+    sview.firstElementChild.focus();
+    history.pushState({sample:1}, '');   // 휴대폰 뒤로가기로도 예시만 닫히게
+  }
+  function closeSample(fromBack){
+    if(!sview) return;
+    sview.remove(); sview = null; document.body.style.overflow = '';
+    if(!fromBack) history.back();
+  }
+  window.addEventListener('popstate', () => closeSample(true));
+  window.addEventListener('message', e => {
+    if(!sview || e.source !== sview.lastElementChild.contentWindow || e.data !== 'gc-open-report') return;
+    closeSample(); track('unlock_click',{from:'sample'}); openSheet();
+  });
   let y0 = null;
   ['sheet','csheet'].forEach(id => {
     $(id).addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, {passive:true});
     $(id).addEventListener('touchend', e => { if(y0!==null && e.changedTouches[0].clientY - y0 > 80 && $(id).scrollTop<=0) closeSheet(); y0=null; });
   });
-  document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape'){ if(sview) closeSample(); else closeSheet(); } });
 
   $('payGo').addEventListener('click', async () => {
     const note = $('payNote'), btn = $('payGo');
@@ -970,6 +1011,8 @@ select.inp option{background:var(--sheet)}
       await loadScript('https://js.tosspayments.com/v2/standard');
       const payment = window.TossPayments(CFG.tossClientKey).payment({ customerKey: window.TossPayments.ANONYMOUS });
       const here = location.href.split('#')[0].split('?')[0];
+      // 결제에 실패하고 돌아와도 다시 입력하지 않도록 이 탭에만 잠시 보관합니다.
+      try{ sessionStorage.setItem('gc_pending', JSON.stringify({ A:current.A, B:current.B, rel:current.rel })); }catch(e){}
       await payment.requestPayment({
         method: pm()==='transfer' ? 'TRANSFER' : 'CARD', amount:{ currency:'KRW', value:o.amount }, orderId:o.orderId, orderName:o.orderName,
         successUrl: SITE + '?pay=ok',   // 결제 승인·리포트 열기는 메인 페이지가 처리
@@ -1040,6 +1083,23 @@ select.inp option{background:var(--sheet)}
       $('yearA').value = yy; $('monthA').value = mo; $('dayA').value = dd; if(me.name) $('nameA').value = me.name;
       if(me.time){ const [th,tm] = me.time.split(':').map(Number); $('hhA').value = th; $('mmA').value = tm; } else $('unkA').checked = true;
       track('prefill_me'); } }catch(e){}
+  // 결제 실패·취소로 돌아온 경우: 보던 결과와 결제 창을 그대로 되살리기
+  if(window.__payFail) try{
+    const p = JSON.parse(sessionStorage.getItem('gc_pending')||'null');
+    sessionStorage.removeItem('gc_pending');
+    if(p && p.A && p.B && RELS[p.rel]){
+      setRel(p.rel); syncLabels();
+      ['A','B'].forEach(s => { const [y,m,d] = p[s].date.split('-').map(Number);
+        $('year'+s).value = y; $('month'+s).value = m; refresh(s); $('day'+s).value = d;
+        $('name'+s).value = p[s].name===(s==='A'?RELS[p.rel].a:RELS[p.rel].b) ? '' : p[s].name;
+        if(p[s].time){ const [h,mi] = p[s].time.split(':').map(Number); $('hh'+s).value = h; $('mm'+s).value = mi; $('unk'+s).checked = false; } else $('unk'+s).checked = true; });
+      const an = R.analyze(p.A, p.B, p.rel);
+      current = { A:p.A, B:p.B, rel:p.rel, an };
+      renderResult(an, false); go(5); openSheet();
+      $('payNote').style.color = 'var(--care)';
+      $('payNote').textContent = window.__payFail.replace('다시 궁합을 보고 결제해 주세요.', '위 버튼으로 다시 결제할 수 있어요.');
+      track('pay_fail_return');
+    } }catch(e){}
   ['A','B'].forEach(refresh);
 })();
 </script>

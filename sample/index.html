@@ -19,12 +19,12 @@
 <header class="top"><div class="wrap">
   <div class="brand-row"><div class="seal-mark" aria-hidden="true">宮<br>合</div><div><p class="brand">궁합코어</p><p class="brand-sub">상세 리포트 예시</p></div></div>
   <h1 class="hero-title">결제하면 이런 리포트가<br>두 분 이름으로 열립니다</h1>
-  <p class="lead">아래는 가상의 두 사람으로 만든 예시예요. 실제 리포트는 입력한 두 사람의 사주로 문장이 전부 새로 만들어집니다.</p>
+  <p class="lead">아래는 가상의 두 사람으로 만든 예시예요. 실제 리포트는 두 사람의 사주 계산 결과에 맞는 풀이로 구성되고, 사주가 다르면 내용도 달라집니다.</p>
 </div></header>
 <main class="wrap">
   <div id="fullReport" style="display:grid;gap:22px"></div>
-  <a class="sample-cta" href="../" onclick="window.gcTrack&&gcTrack('sample_cta')">내 궁합 무료로 보기 ›</a>
-  <p class="sample-sub">기본 궁합은 무료, 상세 리포트는 9,900원 · 결제 즉시 열림</p>
+  <a class="sample-cta" id="sampleCta" href="../" onclick="window.gcTrack&&gcTrack('sample_cta')">내 궁합 무료로 보기 ›</a>
+  <p class="sample-sub" id="sampleSub">기본 궁합은 무료, 상세 리포트는 9,900원 · 결제 즉시 열림</p>
 </main>
 <script src="../config.js"></script>
 <script src="../analytics.js"></script>
@@ -38,6 +38,13 @@
   var A = { name:'민준', date:'1993-03-14', time:'07:20' };
   var B = { name:'서연', date:'1995-09-02', time:'14:10' };
   document.getElementById('fullReport').innerHTML = R.renderFull(R.analyze(A, B, 'love'));
+  // 내 궁합 결과 화면에서 연 경우: 처음 화면이 아니라 내 리포트 결제 창으로 이어 줍니다.
+  if(window.parent !== window && location.hash === '#result'){
+    var cta = document.getElementById('sampleCta');
+    cta.textContent = '우리 두 사람 리포트 열기 · ' + R.won((window.GUNGHAP_CONFIG || {}).reportPrice || 9900);
+    cta.addEventListener('click', function(e){ e.preventDefault(); window.parent.postMessage('gc-open-report', location.origin); });
+    document.getElementById('sampleSub').textContent = '결제 창에서 내용을 확인한 뒤 결정하실 수 있어요';
+  }
 })();
 </script>
 </body></html>
