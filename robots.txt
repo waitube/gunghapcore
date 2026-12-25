@@ -2,3 +2,5 @@ User-agent: *
 Allow: /
 
 Sitemap: https://gunghapcore.kr/sitemap.xml
+
+#DaumWebMasterTool:8133ffda1bf57c991885b64813225f9a37413bbbf9c3b178078ac9e4bed7a550:gF204Is8/X13k/s8CuODvQ==

@@ -10,7 +10,7 @@ if(/[?&]pay=ok/.test(q)||h==='admin'||h==='terms'||h==='privacy'||(h.indexOf('.'
 go();window.addEventListener('hashchange',go);})();
 </script>
 <link rel="manifest" href="manifest.json">
-<meta name="robots" content="noindex">
+<link rel="alternate" type="application/rss+xml" title="궁합코어" href="https://gunghapcore.kr/rss.xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="궁합코어">
@@ -259,8 +259,9 @@ select.inp option{background:var(--sheet)}
 .yr-h span{font-size:13px;color:var(--ink-3)}
 .yr-h .lb{margin-left:auto;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--neon-soft);color:var(--neon)}
 .yr p{font-size:14px;line-height:1.7;color:var(--ink-2);margin-top:8px}
-.yr-lock{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;border:1px solid var(--line);margin-top:8px;font-size:14px;color:var(--ink-3)}
+.yr-lock{width:100%;background:none;font-family:inherit;text-align:left;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:14px;border:1px solid var(--line);margin-top:8px;font-size:14px;color:var(--ink-3)}
 .yr-lock b{color:var(--ink-2)}
+.yr-lock .go{color:var(--purple-hi);font-weight:700}
 
 .prices{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin-top:18px;font-size:12.5px;color:var(--ink-3)}
 .prices b{color:var(--ink)}
@@ -283,6 +284,12 @@ select.inp option{background:var(--sheet)}
 .dim.on{opacity:1;pointer-events:auto}
 .sheet{position:fixed;left:50%;width:100%;max-width:440px;bottom:0;z-index:21;background:var(--sheet);border-top:1px solid var(--line);border-radius:26px 26px 0 0;padding:10px 20px calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,105%);transition:transform .42s cubic-bezier(.2,.9,.2,1);max-height:88%;overflow-y:auto}
 .sheet{visibility:hidden}
+.inside{list-style:none;margin:0 0 14px;padding:0;font-size:14px;line-height:1.75;color:var(--ink-2)}
+.inside li::before{content:"✓";color:var(--neon);font-weight:900;margin-right:8px}
+.inside b{color:var(--ink)}
+.sview{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg)}
+.sview button{flex:none;min-height:48px;padding:0 18px;border:0;border-bottom:1px solid var(--line);background:var(--sheet);color:var(--ink);font-family:inherit;font-size:14px;font-weight:700;text-align:left;cursor:pointer}
+.sview iframe{flex:1;width:100%;border:0}
 .sheet.on{transform:translate(-50%,0);visibility:visible}
 .handle{width:44px;height:5px;border-radius:5px;background:#3A4266;margin:0 auto 18px}
 .sheet h3{font-size:20px;font-weight:900}
@@ -310,9 +317,22 @@ select.inp option{background:var(--sheet)}
 .consult-card{display:flex;align-items:center;gap:12px;margin-top:14px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--glass);width:100%;text-align:left}
 .consult-card .n{flex:1}.consult-card b{display:block;font-size:15px}.consult-card small{font-size:12px;color:var(--ink-3)}
 .consult-card .go{font-size:13px;font-weight:700;color:var(--neon);white-space:nowrap}
+.demo-tag[hidden]{display:none}
 .demo-tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:6px;background:rgba(255,122,89,.15);color:var(--care);margin-left:6px;vertical-align:3px}
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.hook{margin:14px 0 4px;padding:16px 16px 14px;border:1.5px solid var(--purple-hi);border-radius:16px;background:linear-gradient(180deg,rgba(201,162,255,.14),rgba(201,162,255,.04))}
+.hook-k{margin:0 0 8px;font-weight:800;color:var(--ink);font-size:15px}
+.hook ul{margin:0 0 12px;padding-left:18px;color:var(--ink-2);font-size:14px;line-height:1.7}
+.hook li b{color:var(--ink)}.hook li small{display:block;font-size:12px;opacity:.75}
+.hook .btn{width:100%}
+.hook-s{display:block;text-align:center;margin-top:10px;font-size:14px;font-weight:700;color:var(--neon);text-decoration:underline;text-underline-offset:3px}
+.score{display:flex;align-items:flex-end;justify-content:center;gap:4px;margin:10px 0 0;line-height:1}
+.score b{font-size:64px;font-weight:900;color:var(--neon);letter-spacing:-.03em}.score span{font-size:20px;font-weight:800;color:var(--ink-2);margin-bottom:10px}
+.score-lb{margin:6px 0 10px;font-weight:800;color:var(--ink)}
+.same-role{text-align:center;font-size:14px;color:var(--ink-2);margin:14px 0}.same-role b{color:var(--neon)}
+.free-tip{margin:14px 0 4px;padding:14px 16px;border-radius:16px;border:1px solid rgba(57,255,20,.35);background:rgba(57,255,20,.06)}
+.free-tip b{color:var(--neon);font-size:14px}.free-tip p{margin:6px 0 0;font-size:14px;line-height:1.7;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -342,7 +362,7 @@ select.inp option{background:var(--sheet)}
         <details><summary>태어난 시각을 모르면 결과가 틀리나요?</summary><p>시각 없이도 8개 축 모두 계산됩니다. 다만 시주가 빠져 오행 분포와 용신이 조금 달라질 수 있어, 아시면 넣는 편이 더 정확합니다.</p></details>
         <details><summary>음력 생일만 알아요.</summary><p>생년월일 옆의 '음력'을 누르고 음력 날짜를 그대로 넣으시면 됩니다. 윤달이면 '윤달이에요'에 체크해 주세요. 한국천문연구원 기준으로 양력으로 바꿔 계산합니다.</p></details>
         <details><summary>연인이 아니어도 궁합을 볼 수 있나요?</summary><p>네. 명리학의 궁합은 두 사람의 기운이 서로 살려 주는지, 누르는지를 보는 것이라 상사·부하직원·동료·거래처·동업자, 부모님·자녀·형제자매·배우자 가족, 친구까지 어떤 관계에도 쓸 수 있습니다.</p></details>
-        <details><summary>점수로 궁합을 알려주지 않나요?</summary><p>축마다 성격이 다른 기운을 하나의 숫자로 뭉뚱그리지 않기 위해 '우호·중립·주의' 3단계로만 보여드립니다.</p></details>
+        <details><summary>궁합 점수는 어떻게 매기나요?</summary><p>8개 축의 결과(우호·중립·주의)를 고르게 합쳐 100점 만점으로 보여 드려요. 점수보다 중요한 건 축마다 어떤 기운인지라서, 축별 결과와 풀이를 함께 읽어 주세요.</p></details>
         <details><summary>리포트는 어떻게 받나요?</summary><p>카드·간편결제(카카오페이·네이버페이·토스페이·애플페이)와 계좌이체는 결제 즉시 리포트가 열립니다. 무통장 입금은 입금 확인 후 카카오톡으로 링크를 보내 드립니다. 링크는 기간 제한 없이 다시 열어볼 수 있습니다.</p></details>
         <details><summary>환불되나요?</summary><p>리포트를 받기 전에는 전액 환불됩니다. 받은 뒤에는 디지털 콘텐츠 특성상 환불이 어렵고, 입력 오류로 잘못 만들어진 경우 무료로 다시 만들어 드립니다.</p></details>
       </div>
@@ -386,7 +406,13 @@ select.inp option{background:var(--sheet)}
     <div class="handle"></div>
     <h3 id="sheetT">상세 리포트 열기<span class="demo-tag" id="demoTag">미리보기</span></h3>
     <p class="who-line" id="sheetWho"></p>
-    <div class="price"><span>6개 축 풀이 · 10년 흐름 · 관계 처방</span><b id="sheetPrice"></b></div>
+    <ul class="inside">
+      <li><b id="sheetScene">부딪히기 쉬운 장면과 푸는 방법</b></li>
+      <li>잠긴 6개 축의 결과와 풀이</li>
+      <li>앞으로 10년, 함께 보는 흐름</li>
+      <li>서로에게 힘이 되는 관계 처방</li>
+    </ul>
+    <div class="price"><span>한 번 결제 · 기간 제한 없이 다시 보기</span><b id="sheetPrice"></b></div>
     <div class="pay">
       <label><input type="radio" name="pm" value="card" checked><span class="pn"><b>카드 · 간편결제</b><small>토스페이먼츠 · 결제 즉시 리포트 열림</small></span></label>
       <label><input type="radio" name="pm" value="transfer"><span class="pn"><b>계좌이체</b><small>토스 퀵계좌이체 · 결제 즉시 리포트 열림</small></span></label>
@@ -431,7 +457,7 @@ select.inp option{background:var(--sheet)}
   const PRICE = CFG.reportPrice || 9900;
 
   /* ---------- 상태 ---------- */
-  const st = { step:1, group:'work', rel:'boss', cal:{A:'solar',B:'solar'} };
+  const st = { step:1, group:'love', rel:'love', cal:{A:'solar',B:'solar'} };
   // 화면용 4묶음 (관계 키는 기존 그대로 → 리포트 링크·신청 코드 호환)
   const UIG = [
     { key:'love',   emo:'💖', title:'연인',          sub:'연인·배우자·썸',        keys:['love','spouse','some'] },
@@ -566,8 +592,10 @@ select.inp option{background:var(--sheet)}
 
   /* ---------- 단계 이동 ---------- */
   const views = ['v1','v2','v3','v4','v5'];
+  const seenStep = {};
   function go(n){
     const prev = st.step; st.step = n;
+    if(n<=3 && n!==prev && !seenStep[n]){ seenStep[n]=1; track('step_view',{step:n, rel:st.rel}); }
     views.forEach((id,i) => {
       const el = $(id), on = i+1===n;
       el.classList.toggle('on', on);
@@ -591,8 +619,8 @@ select.inp option{background:var(--sheet)}
   }
   $('next').addEventListener('click', () => {
     if(st.step===1) return go(2);
-    if(st.step===2){ const p = readPerson('A'); if(p.error){ $('errA').textContent=p.error; return; } $('errA').textContent=''; return go(3); }
-    if(st.step===3){ const p = readPerson('B'); if(p.error){ $('errB').textContent=p.error; return; } $('errB').textContent=''; return analyzeNow(readPerson('A'), p, false); }
+    if(st.step===2){ const p = readPerson('A'); if(p.error){ $('errA').textContent=p.error; track('form_error',{step:2}); return; } $('errA').textContent=''; return go(3); }
+    if(st.step===3){ const p = readPerson('B'); if(p.error){ $('errB').textContent=p.error; track('form_error',{step:3}); return; } $('errB').textContent=''; return analyzeNow(readPerson('A'), p, false); }
     if(st.step===5){ track('unlock_click',{from:'dock'}); openSheet(); }
   });
   $('back').addEventListener('click', () => { if(st.step===5) return go(3); if(st.step>1) go(st.step-1); });
@@ -637,6 +665,28 @@ select.inp option{background:var(--sheet)}
     '정인':'정인(正印): 보살피고 지지해 주는 관계',
     '편인':'편인(偏印): 다른 관점과 깊은 생각을 주는 관계',
   };
+  const EASY_GOD = { '비견':'나란히 걷는 친구 같은 사람','겁재':'자극을 주는 라이벌 같은 사람','식신':'편하게 웃게 해 주는 사람','상관':'톡톡 튀는 자극을 주는 사람','편재':'설레게 하고 판을 넓혀 주는 사람','정재':'안정감을 주는 사람','편관':'긴장하게 만드는 사람','정관':'믿고 기대게 되는 사람','편인':'생각을 깊게 만드는 사람','정인':'나를 챙겨 주는 사람' };
+  const EASY_STAGE = { '장생':'새 출발','목욕':'설렘','관대':'자신감','건록':'든든함','제왕':'가장 강한 힘','쇠':'차분함','병':'여린 마음','사':'멈춤','묘':'익숙함','절':'전환','태':'새싹','양':'돌봄' };
+  const EASY_EL = { '목':'나무','화':'불','토':'흙','금':'쇠','수':'물' };
+  const nim = n => n==='나' ? '나' : n+' 님';
+  function easyTeaser(a, A, B){
+    const d = a.detail || [], w = x => esc(nim(x));
+    switch(a.key){
+      case 'sibsinIlgan': { const g = d[0] && EASY_GOD[d[0].god]; if(g) return `${w(B.name)}은 ${w(A.name)}에게 <b>${g}</b>이에요. 이 관계가 오래가려면`; break; }
+      case 'complement': { const x = d[0]; if(x) return `${w(x.who)}에게 부족한 <b>${EASY_EL[x.weakest]||x.weakest} 기운</b>, 상대가 채워 줄까요? 결과는`; break; }
+      case 'effect': { const x = d[0]; if(x){ const good = x.cat==='yongsin'||x.cat==='huisin', bad = x.cat==='gisin'||x.cat==='byeongsin';
+        if(good) return `${w(x.from)}은 ${w(x.who)}에게 <b>가장 필요한 기운</b>을 가진 사람이에요. 이 기운을 살리는 법은`;
+        if(bad) return `${w(x.from)}의 기운이 ${w(x.who)}에게는 <b>조심해야 할 기운</b>이에요. 부딪히지 않는 법은`;
+        return `두 사람이 서로에게 주는 <b>힘의 크기가 달라요</b>. 누가 더 힘을 받는지는`; } break; }
+      case 'twelveStage': { const x = d[0]; const st2 = x && EASY_STAGE[x.stage]; if(st2) return `${w(B.name)}은 ${w(A.name)}에게 <b>'${st2}'</b>의 기운으로 다가와요. 이게 두 사람에게 뜻하는 건`; break; }
+      case 'sibsinYeongan': return `가족·지인 눈에 두 사람은 <b>어떤 사이로 보일까요?</b> 주변의 시선은`;
+      case 'napeum': return `타고난 바탕에서 <b>한 사람의 영향력이 더 커요</b>. 누가 더 맞춰 주게 되는지는`;
+    }
+    return null;
+  }
+  const SCORE_W = { '우호':1, '중립':0.55, '주의':0.15 };
+  function gScore(all){ const v = all.reduce((t,a)=>t+(SCORE_W[a.tier]||0.5),0)/all.length; return Math.round(52 + 44*v); }
+  const SCORE_LB = s => s>=90?'천생연분급':s>=80?'잘 맞는 사이':s>=72?'맞춰 갈수록 좋아지는 사이':s>=64?'서로 배우며 크는 사이':'연습이 필요한 사이';
   const fixNa = t => String(t).replace(/(^|[\s(,·])나가(?=\s)/g,'$1내가');
   // 잠긴 축: 실제 풀이 앞부분만 살짝 (등급을 드러내는 말은 가림)
   const TIER_WORD = /우호|중립|주의|좋은 궁합|나쁜|조화로운|충돌|어긋/;
@@ -669,6 +719,8 @@ select.inp option{background:var(--sheet)}
     return s + '</svg>';
   }
 
+  // 8개 축이 모두 우호면 리포트에 '부딪히는 장면'이 나오지 않으므로 그렇게 약속하지 않습니다 (gunghap-report.js scenesHTML 과 같은 기준)
+  const sceneLabelOf = all => all.every(a => a.tier==='우호') ? '편한 사이일수록 챙길 점' : '부딪히기 쉬운 장면과 푸는 방법';
   function renderResult(an, isSample){
     const { A, B, result, years, rel } = an;
     const r = RELS[rel];
@@ -678,19 +730,23 @@ select.inp option{background:var(--sheet)}
     const grpEmo = UIG.find(g => g.keys.includes(rel)).emo;
     const t = result.tally;
     const gzChip = P => { const e = SC.STEM_ELEM[P.saju.day.stem]; return `<span class="gz" style="color:${EC[e]};border-color:${EC[e]}55">${SC.STEMS[P.saju.day.stem]}${SC.BRANCHES[P.saju.day.branch]}일주 · ${e}</span>`; };
-    const y0 = years[0];
+    const cy = (()=>{ const d = new Date(); return d.getMonth()>=10 ? d.getFullYear()+1 : d.getFullYear(); })();
+    const yi = Math.max(0, years.findIndex(y=>y.yr===cy));
+    const y0 = years[yi];
 
     $('v5').innerHTML = `
       <div class="hero">
         <span class="eyebrow">핵심 요약 · ${esc(r.label)}</span>
+        <div class="score"><b>${gScore(all)}</b><span>점</span></div>
+        <p class="score-lb">${esc(SCORE_LB(gScore(all)))}</p>
         <p class="big"><span class="hl">[${grpEmo} ${esc(top.tag)}]</span></p>
         <p class="big-sub">${esc(top.head)} 이런 사람이에요</p>
         <div class="dots" aria-label="8개 축 우호 ${t['우호']} 중립 ${t['중립']} 주의 ${t['주의']}">${all.map(a=>FREE_OPEN.includes(a.key)?`<i style="background:${TC[a.tier]}" title="${AXES[a.key][0]} · ${a.tier}"></i>`:`<i style="background:transparent;border:1.5px dashed var(--purple-hi)" title="${AXES[a.key][0]} · 상세 리포트에서 공개"></i>`).join('')}</div>
         <div class="quote"><span class="bulb">💡</span>“${esc(top.text)}”</div>
-        <div class="roles">
+        ${me.tag===top.tag && me.god===top.god ? '' : `<div class="roles">
           <div><small>${esc(A.name==='나'?'나의 역할':A.name+'의 역할')}</small><b style="color:var(--neon)">${esc(me.tag)}<br><span class="g">${esc(me.god)}</span></b></div>
           <div><small>${esc(B.name)}의 역할</small><b style="color:var(--purple-hi)">${esc(top.tag)}<br><span class="g">${esc(top.god)}</span></b></div>
-        </div>
+        </div>`}
         <div class="pair">
           <div class="who"><div class="nm">${esc(A.name)}</div>${gzChip(A)}</div>
           <div class="vs">×</div>
@@ -703,6 +759,20 @@ select.inp option{background:var(--sheet)}
         </div>
         <p class="overall">${esc(fixNa(result.overallNote))}</p>
       </div>
+      ${(()=>{ const f = all.find(a=>a.key==='cheongan'); const g = f && R.axisGuide && R.axisGuide(f); return g ? `<div class="free-tip"><b>💡 두 사람에게 지금 써먹는 한 가지</b><p>${esc(g)}</p></div>` : ''; })()}
+      ${isSample ? '' : (()=>{ const lk = all.filter(a=>!FREE_OPEN.includes(a.key));
+        const n = k => lk.filter(a=>a.tier===k).length;
+        const yr = years.slice(yi+1,yi+4).map(y=>y.yr);
+        return `<div class="hook">
+        <p class="hook-k">🔒 ${esc(A.name==='나'?'나':A.name+' 님')}과 ${esc(B.name)} 님, 아직 못 본 결과</p>
+        <ul>
+          <li><b>잠긴 ${lk.length}개 축</b> · 우호 ${n('우호')} · 중립 ${n('중립')} · <span style="color:var(--care)">주의 ${n('주의')}</span> <small>어느 축인지는 리포트에서</small></li>
+          <li><b>${yr[0]}~${yr[yr.length-1]}년</b> 두 사람에게 오는 흐름</li>
+          <li><b>${sceneLabelOf(all)}</b>, 관계 처방</li>
+        </ul>
+        <button type="button" class="btn btn-purple" id="hookBtn">${esc(B.name)} 님과의 상세 리포트 보기 · ${won(PRICE)}</button>
+        <a class="hook-s" id="hookSample" href="sample/" target="_blank" rel="noopener">먼저 예시 리포트 전체 무료로 보기 ›</a>
+      </div>`; })()}
       ${isSample ? '<p class="sample">위는 예시 결과예요. 내 궁합은 아래 “다시 입력하기”로 볼 수 있어요.</p>' : `
       <div class="share-top">
         <p>${esc(B.name)}도 자기 생년월일시로 같은 궁합을 볼 수 있어요.<br>생년월일은 링크에 담기지 않아요.</p>
@@ -718,27 +788,27 @@ select.inp option{background:var(--sheet)}
         </div>
         <div class="axes">${all.map(a => {
           const open = FREE_OPEN.includes(a.key);
-          return `<div class="ax-wrap" data-k="${a.key}">
+          return `<div class="ax-wrap${open?' open':''}" data-k="${a.key}">
             <button type="button" class="ax" ${open?'':'data-lock="1"'}>
               <span class="n"><b>${AXES[a.key][0]}</b><small>${esc(a.title.replace(/^[^\s]+\s/,''))}</small></span>
               ${open ? `<span class="tier tier-${a.tier}">${a.tier}</span>` : '<span class="tier tier-lock">결과 잠김</span>'}
               ${open ? '<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>' : '<span class="lk" aria-label="상세 리포트에서 공개">🔒</span>'}
             </button>
-            ${open ? '' : `<div class="ax-teaser" data-lock="1">${teaser(a)}<span class="more">🔒 이어지는 풀이는 상세 리포트에서</span></div>`}
-            ${open ? `<div class="ax-body">${a.stemsText?`<b style="color:var(--ink)">${esc(a.stemsText)}</b>\n`:''}${esc(fixNa(a.text))}${R.axisGuide && R.axisGuide(a) ? `\n\n<b style="color:var(--neon)">이렇게 해 보세요</b> ${esc(R.axisGuide(a))}` : ''}</div>` : ''}
+            ${open ? '' : `<div class="ax-teaser" data-lock="1">${(()=>{ const e = easyTeaser(a, A, B); return e ? `<span class="fade">${e} …</span>` : teaser(a); })()}<span class="more">🔒 이어지는 풀이는 상세 리포트에서</span></div>`}
+            ${open ? `<div class="ax-body">${a.stemsText?`<b style="color:var(--ink)">${esc(a.stemsText)}</b>\n`:''}${esc(fixNa(a.text))}${a.key!=='cheongan' && R.axisGuide && R.axisGuide(a) ? `\n\n<b style="color:var(--neon)">이렇게 해 보세요</b> ${esc(R.axisGuide(a))}` : ''}</div>` : ''}
           </div>`; }).join('')}</div>
       </div>
 
       <div class="sec">
         <h2 class="sec-h">${esc(r.label)}, 이렇게 읽어요</h2>
         <p class="sec-s">전문 용어(보라색 꼬리표)를 누르면 뜻이 나와요.</p>
-        <div class="read">${rd.rows.map(x => `
+        <div class="read">${(rd.rows[0] && rd.rows[1] && rd.rows[0].text===rd.rows[1].text ? [{...rd.rows[0], head:'두 사람은 서로에게'}].concat(rd.rows.slice(2)) : rd.rows).map(x => `
           <div class="read-row">
             <div class="read-head">${esc(x.head)}</div>
             <div class="read-tag">${esc(x.tag)}${x.god ? ` <span class="term" tabindex="0" data-tip="${esc(GOD_TIP[x.god]||x.god)}">${esc(x.god)}</span>` : ''}</div>
             <p>${esc(x.text)}</p>
           </div>`).join('')}</div>
-        ${rd.tip ? `<div class="tip"><b>💡 TIP</b> ${esc(rd.tip)}</div>` : ''}
+        ${rd.tip && !(rd.rows[1] && rd.rows[0].text===rd.rows[1].text) ? `<div class="tip"><b>💡 TIP</b> ${esc(rd.tip)}</div>` : ''}
         ${(()=>{ const oc = all.filter(a=>FREE_OPEN.includes(a.key)&&a.tier==='주의').map(a=>AXES[a.key][0]);
            const lc = all.filter(a=>!FREE_OPEN.includes(a.key)&&a.tier==='주의').length;
            const parts = [];
@@ -753,28 +823,7 @@ select.inp option{background:var(--sheet)}
           <div class="yr-h"><b>${y0.yr}</b><span>${esc(y0.gz)}년</span><span class="lb">${esc(y0.label)}</span></div>
           <p>${esc(y0.text)}</p>
         </div>
-        ${years.slice(1,4).map(y => `<div class="yr-lock"><span><b>${y.yr}</b> · ${esc(y.gz)}년</span><span>🔒 상세 리포트</span></div>`).join('')}
-      </div>
-
-      <div class="sec">
-        <h2 class="sec-h p">8개 축 정밀 분석 리포트</h2>
-        <div class="locked">
-          <div class="blur" aria-hidden="true">
-            <h4>1. 기본 기질 — 천간궁합 풀이 전문</h4>
-            <p>두 사람이 처음 마주했을 때 서로에게 어떤 인상을 주고, 어떤 상황에서 손발이 맞거나 엇갈리는지를 오행의 흐름으로 자세히 풀어 드립니다.</p>
-            <h4>2. 서로의 힘 — 용신으로 보는 영향</h4>
-            <p>상대의 기운이 나에게 가장 필요한 기운인지, 지치게 하는 기운인지를 두 사람 모두의 입장에서 나란히 보여 드립니다.</p>
-            <div class="fake-chart"></div>
-          </div>
-          <div class="lock-over">
-            <div class="lock-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#C9A2FF" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
-            <h4>잠긴 6개 축과 10년 흐름</h4>
-            <p>${esc(A.name)} × ${esc(B.name)}, 두 사람만을 위한 상세 풀이</p>
-            <div class="incl"><span>6개 축 풀이 전문</span><span>두 사람 사주 원국</span><span>앞으로 10년 흐름</span><span>관계 처방</span></div>
-            <button type="button" class="btn btn-purple" id="unlockBtn">상세 리포트 열기 · ${won(PRICE)}</button>
-            <a class="sample-link" id="sampleLink2" href="sample/" target="_blank" rel="noopener">결제 전에 예시 리포트 전체 보기 ›</a>
-          </div>
-        </div>
+        ${years.slice(yi+1,yi+4).map(y => `<button type="button" class="yr-lock"><span><b>${y.yr}</b> · ${esc(y.gz)}년</span><span class="go">🔒 상세 리포트 ›</span></button>`).join('')}
       </div>
 
       <div class="share-row">
@@ -798,14 +847,18 @@ select.inp option{background:var(--sheet)}
       if(b.dataset.lock){ track('unlock_click',{from:'axis'}); return openSheet(); }
       b.parentNode.classList.toggle('open');
     }));
-    $('unlockBtn').addEventListener('click', () => { track('unlock_click',{from:'lock_box'}); openSheet(); });
+    $('v5').querySelectorAll('.yr-lock').forEach(b => b.addEventListener('click', () => { track('unlock_click',{from:'year'}); openSheet(); }));
+    if($('unlockBtn')) $('unlockBtn').addEventListener('click', () => { track('unlock_click',{from:'lock_box'}); openSheet(); });
+    if($('hookBtn')){ $('hookBtn').addEventListener('click', () => { track('unlock_click',{from:'hook'}); openSheet(); });
+      $('hookSample').addEventListener('click', e => { e.preventDefault(); track('sample_open',{from:'hook'}); openSample(); }); }
     $('shareBtn').addEventListener('click', () => shareResult('bottom', $('shareBtn')));
     if($('shareTop')) $('shareTop').addEventListener('click', () => shareResult('top', $('shareTop')));
     if(!isSample) kakaoPreload();
-    $('sampleLink2').addEventListener('click', () => track('sample_open',{from:'result'}));
+    if($('sampleLink2')) $('sampleLink2').addEventListener('click', () => track('sample_open',{from:'result'}));
     $('consultBtn').addEventListener('click', () => openSheet('csheet'));
     $('retry').addEventListener('click', () => go(1));
     $('retry2').addEventListener('click', () => { track('retry'); go(1); });
+    $('sheetScene').textContent = sceneLabelOf(all);
     $('sheetWho').textContent = `${A.name} × ${B.name} · ${r.label}`;
   }
 
@@ -816,7 +869,8 @@ select.inp option{background:var(--sheet)}
     btn = btn || $('shareBtn');
     const r = RELS[current.rel];
     const url = SITE + '#' + current.rel;
-    const text = `${current.A.name} × ${current.B.name} ${r.label} 궁합을 봤어요. 너도 생년월일시 넣고 나랑 궁합 봐 줘 👉`;
+    const sc = gScore(current.an.result.axes.concat(current.an.result.auxAxes));
+    const text = `${current.A.name} × ${current.B.name} ${r.label} 궁합 ${sc}점 나왔어요! 너도 생년월일시 넣고 나랑 궁합 봐 줘 👉`;
     track('share_click',{rel:current.rel, from:from||'bottom'});
     // 1순위: 카카오톡 카드형 공유 (카톡 안 브라우저에서도 동작). SDK는 결과 화면에서 미리 불러 둡니다.
     //  팝업이 막히지 않도록 이 앞에는 await 를 두지 않습니다.
@@ -912,12 +966,36 @@ select.inp option{background:var(--sheet)}
   }
   function closeSheet(){ $('dim').classList.remove('on'); ['sheet','csheet'].forEach(x => $(x).classList.remove('on')); openId = null; }
   $('dim').addEventListener('click', closeSheet);
+
+  /* 결과 화면에서 여는 예시 리포트: 내 결과를 잃지 않도록 같은 화면 위에 띄웁니다.
+     예시 끝의 버튼(sample/index.html)이 메시지를 보내면 예시를 닫고 결제 창을 엽니다. */
+  let sview = null;
+  function openSample(){
+    if(sview) return;
+    sview = document.createElement('div');
+    sview.className = 'sview'; sview.setAttribute('role','dialog'); sview.setAttribute('aria-modal','true'); sview.setAttribute('aria-label','예시 리포트');
+    sview.innerHTML = '<button type="button">‹ 내 궁합 결과로 돌아가기</button><iframe title="예시 리포트" src="sample/index.html#result"></iframe>';
+    sview.firstElementChild.addEventListener('click', () => closeSample());
+    document.body.appendChild(sview); document.body.style.overflow = 'hidden';
+    sview.firstElementChild.focus();
+    history.pushState({sample:1}, '');   // 휴대폰 뒤로가기로도 예시만 닫히게
+  }
+  function closeSample(fromBack){
+    if(!sview) return;
+    sview.remove(); sview = null; document.body.style.overflow = '';
+    if(!fromBack) history.back();
+  }
+  window.addEventListener('popstate', () => closeSample(true));
+  window.addEventListener('message', e => {
+    if(!sview || e.source !== sview.lastElementChild.contentWindow || e.data !== 'gc-open-report') return;
+    closeSample(); track('unlock_click',{from:'sample'}); openSheet();
+  });
   let y0 = null;
   ['sheet','csheet'].forEach(id => {
     $(id).addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, {passive:true});
     $(id).addEventListener('touchend', e => { if(y0!==null && e.changedTouches[0].clientY - y0 > 80 && $(id).scrollTop<=0) closeSheet(); y0=null; });
   });
-  document.addEventListener('keydown', e => { if(e.key==='Escape') closeSheet(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape'){ if(sview) closeSample(); else closeSheet(); } });
 
   $('payGo').addEventListener('click', async () => {
     const note = $('payNote'), btn = $('payGo');
@@ -933,6 +1011,8 @@ select.inp option{background:var(--sheet)}
       await loadScript('https://js.tosspayments.com/v2/standard');
       const payment = window.TossPayments(CFG.tossClientKey).payment({ customerKey: window.TossPayments.ANONYMOUS });
       const here = location.href.split('#')[0].split('?')[0];
+      // 결제에 실패하고 돌아와도 다시 입력하지 않도록 이 탭에만 잠시 보관합니다.
+      try{ sessionStorage.setItem('gc_pending', JSON.stringify({ A:current.A, B:current.B, rel:current.rel })); }catch(e){}
       await payment.requestPayment({
         method: pm()==='transfer' ? 'TRANSFER' : 'CARD', amount:{ currency:'KRW', value:o.amount }, orderId:o.orderId, orderName:o.orderName,
         successUrl: SITE + '?pay=ok',   // 결제 승인·리포트 열기는 메인 페이지가 처리
@@ -997,6 +1077,29 @@ select.inp option{background:var(--sheet)}
   else if(UIG.some(g => g.key===h)) setRel(lastInGroup[h]);
   renderRels(); syncLabels(); go(1);
   if(window.__payFail){ $('pickNow').innerHTML = `<span style="color:var(--care)">${esc(window.__payFail)}</span>`; }
+  // 신년운세(2027/)에서 넘어온 경우: 내 생년월일 미리 채우기
+  try{ const me = JSON.parse(sessionStorage.getItem('gc_me')||'null');
+    if(me && me.date){ const [yy,mo,dd] = me.date.split('-').map(Number);
+      $('yearA').value = yy; $('monthA').value = mo; $('dayA').value = dd; if(me.name) $('nameA').value = me.name;
+      if(me.time){ const [th,tm] = me.time.split(':').map(Number); $('hhA').value = th; $('mmA').value = tm; } else $('unkA').checked = true;
+      track('prefill_me'); } }catch(e){}
+  // 결제 실패·취소로 돌아온 경우: 보던 결과와 결제 창을 그대로 되살리기
+  if(window.__payFail) try{
+    const p = JSON.parse(sessionStorage.getItem('gc_pending')||'null');
+    sessionStorage.removeItem('gc_pending');
+    if(p && p.A && p.B && RELS[p.rel]){
+      setRel(p.rel); syncLabels();
+      ['A','B'].forEach(s => { const [y,m,d] = p[s].date.split('-').map(Number);
+        $('year'+s).value = y; $('month'+s).value = m; refresh(s); $('day'+s).value = d;
+        $('name'+s).value = p[s].name===(s==='A'?RELS[p.rel].a:RELS[p.rel].b) ? '' : p[s].name;
+        if(p[s].time){ const [h,mi] = p[s].time.split(':').map(Number); $('hh'+s).value = h; $('mm'+s).value = mi; $('unk'+s).checked = false; } else $('unk'+s).checked = true; });
+      const an = R.analyze(p.A, p.B, p.rel);
+      current = { A:p.A, B:p.B, rel:p.rel, an };
+      renderResult(an, false); go(5); openSheet();
+      $('payNote').style.color = 'var(--care)';
+      $('payNote').textContent = window.__payFail.replace('다시 궁합을 보고 결제해 주세요.', '위 버튼으로 다시 결제할 수 있어요.');
+      track('pay_fail_return');
+    } }catch(e){}
   ['A','B'].forEach(refresh);
 })();
 </script>

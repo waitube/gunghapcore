@@ -345,6 +345,42 @@
     document.title = `${order.A.name} × ${order.B.name} 상세 궁합 리포트 | 궁합코어`;
   }
 
+  /* ---------- 리포트 후기 (FormSubmit → 운영자 이메일) ---------- */
+  (function reviewBox(){
+    const box = $('reviewPanel'); if (!box) return;
+    let stars = 0;
+    $('rvStars').innerHTML = [1,2,3,4,5].map(n => `<button type="button" data-n="${n}" aria-label="${n}점">★</button>`).join('');
+    const paint = () => [...$('rvStars').children].forEach(b => b.classList.toggle('on', +b.dataset.n <= stars));
+    $('rvStars').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stars = +b.dataset.n; paint(); $('rvErr').textContent = ''; });
+    const doneKey = () => 'gc_review_' + (location.hash || '').slice(1, 40);
+    try { if (localStorage.getItem(doneKey())) { $('reviewForm').hidden = true; $('rvDone').hidden = false; } } catch (e) {}
+    $('reviewForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const text = $('rvText').value.trim(), err = $('rvErr'), btn = $('rvBtn');
+      if (!stars) { err.textContent = '별점을 골라 주세요.'; return; }
+      if (text.length < 2) { err.textContent = '한 줄만 적어 주세요.'; return; }
+      err.textContent = ''; btn.disabled = true; btn.textContent = '보내는 중…';
+      const body = {
+        _subject: `[궁합코어] 리포트 후기 ★${stars}`, _template: 'table', _captcha: 'false',
+        '별점': '★'.repeat(stars) + ` (${stars}/5)`, '후기': text,
+        '표시 이름': $('rvWho').value.trim() || '-',
+        '홈페이지 소개 동의': $('rvAgree').checked ? '동의함' : '동의 안 함 (소개 금지)',
+        '관계': currentPair ? (RELS[currentPair.rel] || {}).label || currentPair.rel : '-',
+        '받은 시각': new Date().toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }),
+      };
+      try {
+        const res = await fetch(`https://formsubmit.co/ajax/${CFG.consultEmail}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) });
+        const d = await res.json().catch(() => ({}));
+        if (!res.ok || String(d.success) === 'false') throw new Error('send');
+        try { window.gcTrack && gcTrack('review_submit', { stars, agree: $('rvAgree').checked }); } catch (x) {}
+        try { localStorage.setItem(doneKey(), '1'); } catch (x) {}
+        $('reviewForm').hidden = true; $('rvDone').hidden = false;
+      } catch (ex) {
+        err.textContent = '보내지 못했어요. 잠시 후 다시 눌러 주세요.'; btn.disabled = false; btn.textContent = '후기 보내기';
+      }
+    });
+  })();
+
   /* ---------- 운영자 ---------- */
   function showAdmin() {
     $('viewHome').hidden = true; $('viewReport').hidden = true; $('viewBadLink').hidden = true;
@@ -466,6 +502,7 @@
         <li>무료 궁합 계산은 이용자 기기 안에서만 이뤄지며, 입력한 이름·생년월일시는 서버로 전송되거나 저장되지 않습니다.</li>
         <li>상세 리포트를 신청하면 신청 코드(두 사람의 이름 또는 별명, 생년월일시)와 입금자명을 카카오톡으로 받습니다. 이는 리포트 제작과 발송, 고객 문의 응대에만 사용합니다.</li>
         <li>카드·간편결제는 토스페이먼츠가 처리하며, 궁합코어는 카드번호 등 결제 정보를 받거나 저장하지 않습니다. 결제 확인을 위해 주문번호·결제 금액·신청 코드를 결제 기록으로 보관합니다.</li>
+        <li>리포트 후기를 남기면 별점, 후기 내용, 직접 적은 표시 이름(선택)이 이메일 전송 대행 서비스(FormSubmit)를 거쳐 운영자 이메일로 전달됩니다. 홈페이지 소개에 동의한 후기만 표시 이름과 함께 소개하며, 요청 시 바로 삭제합니다.</li>
         <li>1:1 상담을 신청하면 이름, 휴대폰 번호, 원하는 상담 방식·시간, 두 사람의 생년월일시를 받아 상담 연락에만 사용하며, 상담 종료 후 1년이 지나면 파기합니다. 신청 내용은 이메일 전송 대행 서비스(FormSubmit)를 거쳐 운영자 이메일로, 이름·연락처는 문자 발송 대행 서비스(솔라피)를 거쳐 운영자 휴대폰으로 전달됩니다.</li>
         <li>보관 기간: 전자상거래법에 따라 대금 결제 기록은 5년, 소비자 불만·분쟁 처리 기록은 3년 보관한 뒤 파기합니다.</li>
         <li>이름 대신 별명을 넣어도 리포트를 받는 데 문제가 없습니다. 다른 사람의 정보는 그분이 동의한 경우에만 넣어 주세요.</li>
