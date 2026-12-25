@@ -36,6 +36,8 @@ a{color:var(--seal)}
 .hero>*,.r-head>*{position:relative;z-index:1}
 /* 대표 그림(선택): newyear-config.js 의 images.hero */
 .hero .art{display:block;width:calc(100% + 40px);aspect-ratio:16/9;object-fit:cover;margin:-22px -20px 16px}
+/* 그림 아래 경계가 보이지 않게 그림 바탕색에서 이어 갑니다 */
+.hero.has-art{background:linear-gradient(180deg,var(--bg) 50%,rgba(138,43,226,.2))}
 .hero.has-art::after,.r-head.has-art::after{content:none}
 .r-head .art{display:block;width:132px;height:132px;object-fit:cover;border-radius:50%;margin:0 auto 14px;border:2px solid rgba(57,255,20,.5);box-shadow:0 0 24px rgba(57,255,20,.25)}
 .eyebrow{display:inline-block;font-size:12px;color:var(--seal);font-weight:700;background:var(--seal-soft);border:1px solid rgba(57,255,20,.3);padding:4px 12px;border-radius:999px}
