@@ -7,11 +7,11 @@
 (function (root) {
   const W = 1080, H = 1920;
   const C = {
-    paper: '#F3ECDD', paper2: '#EAE0CA', sheet: '#FBF7EE', ink: '#231F1A', ink2: '#5B5446', ink3: '#8A8170',
-    seal: '#A2352A', onSeal: '#FFF8EC', line: 'rgba(35,31,26,.14)',
-    v: { good: '#3F6B44', yak: '#2E4E72', neutral: '#7B7A6E', byeong: '#A2352A' },
+    paper: '#0A0F24', paper2: '#232A4A', sheet: '#121833', ink: '#F4F6FF', ink2: '#B8BEDA', ink3: '#8D95B8',
+    seal: '#39FF14', onSeal: '#051004', line: 'rgba(255,255,255,.14)',
+    v: { good: '#39FF14', yak: '#60A5FA', neutral: '#9AA3C7', byeong: '#FF7A59' },
   };
-  const SERIF = "'Noto Serif KR', serif", SANS = "'Noto Sans KR', sans-serif";
+  const SANS = "'Noto Sans KR', sans-serif", SERIF = SANS;
 
   // 낱말(띄어쓰기) 단위 줄바꿈 — 한 낱말이 너무 길 때만 글자 단위로 자름
   function wrap(ctx, text, maxW, maxLines) {
@@ -54,9 +54,16 @@
     // 바탕
     ctx.fillStyle = C.paper; ctx.fillRect(0, 0, W, H);
     ctx.fillStyle = C.sheet; rr(ctx, 50, 50, W - 100, H - 100, 48); ctx.fill();
-    ctx.strokeStyle = C.line; ctx.lineWidth = 3; ctx.stroke();
+    // 궁합코어와 같은 초록·보라 빛
+    ctx.save(); ctx.clip();
+    [[120, 80, 620, '57,255,20', .16], [W - 60, 1050, 760, '138,43,226', .34]].forEach(([gx, gy, gr, rgb, a]) => {
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    });
+    ctx.restore();
+    rr(ctx, 50, 50, W - 100, H - 100, 48); ctx.strokeStyle = 'rgba(57,255,20,.4)'; ctx.lineWidth = 3; ctx.stroke();
     // 큰 한자 워터마크
-    ctx.save(); ctx.globalAlpha = 0.06; text(ctx, r.gzHan, W - 60, 760, `900 380px ${SERIF}`, C.seal, 'right'); ctx.restore();
+    ctx.save(); ctx.globalAlpha = 0.1; text(ctx, r.gzHan, W - 80, 760, `900 380px ${SERIF}`, '#B26BFF', 'right'); ctx.restore();
 
     // 머리
     ctx.save(); ctx.translate(140, 160); ctx.rotate(-0.07); ctx.fillStyle = C.seal; rr(ctx, -38, -38, 76, 76, 16); ctx.fill();
@@ -71,7 +78,7 @@
     // 판정 배지
     ctx.font = `900 50px ${SANS}`; const bw = ctx.measureText(r.verdictLabel).width + 90;
     ctx.fillStyle = C.v[r.verdict]; rr(ctx, (W - bw) / 2, y, bw, 92, 46); ctx.fill();
-    text(ctx, r.verdictLabel, W / 2, y + 63, `900 50px ${SANS}`, '#fff', 'center');
+    text(ctx, r.verdictLabel, W / 2, y + 63, `900 50px ${SANS}`, C.onSeal, 'center');
     y += 150; text(ctx, `올해 켜지는 뇌 시스템 · ${r.system.name}`, W / 2, y, `700 38px ${SANS}`, C.ink2, 'center');
 
     // 키워드

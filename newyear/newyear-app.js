@@ -15,6 +15,15 @@
   const PAY_ON = !!(CFG.payEnabled && API && GC.tossClientKey);
   const IS_DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
 
+  /* 그림(선택): 설정에 없거나 불러오지 못하면 그림 없는 화면 그대로 둡니다 */
+  const IMG = CFG.images || {};
+  function putArt(box, file) {
+    if (!box || !file) return;
+    const im = new Image(); im.className = 'art'; im.alt = '';
+    im.onload = () => { if (box.querySelector('.art')) return; box.prepend(im); box.classList.add('has-art'); };
+    im.src = 'img/' + file;
+  }
+
   /* ---------------- 입력 화면 ---------------- */
   const st = { cal: 'solar', gender: 'F', target: 'student', picked: [] };
   const opt = (v, t) => `<option value="${v}">${t}</option>`;
@@ -44,6 +53,8 @@
     $('fYear').value = cur && r.list.includes(+cur) ? cur : r.def;
     $('heroYear').textContent = r.def + '년';
     $('heroEyebrow').textContent = `${r.def} ${NY.yearNameOf(r.def)}`;
+    const i = ((r.def - 4) % 60 + 60) % 60;
+    $('hero').dataset.han = SajuCore.STEMS_HAN[i % 10] + SajuCore.BRANCHES_HAN[i % 12];
   }
   function yearName(y) { const i = ((y - 4) % 60 + 60) % 60; return SajuCore.STEMS[i % 10] + SajuCore.BRANCHES[i % 12]; }
 
@@ -160,6 +171,7 @@
     H.push(`<p class="note" style="text-align:center;margin:8px 0 0">${esc(T.DISCLAIMER)}</p>
       <p class="note" style="text-align:center">엔진 ${esc(r.engineVersion)} · 4신(용신·희신·병신·약신), 세운·월운은 지지 기준 · 사주 용어로는 세운 지지 ${esc(r.godName)}</p>`);
     $('result').innerHTML = H.join('');
+    putArt($('result').querySelector('.r-head'), (IMG.zodiac || {})[r.gz.slice(-1)]);
     bindResult();
     show('result');
   }
@@ -468,6 +480,7 @@
 
   /* ---------------- 시작 ---------------- */
   fillSelects(); bindForm(); bindModal(); footer();
+  putArt($('hero'), IMG.hero);
   const q = new URLSearchParams(location.search);
   if (q.get('pay') === 'ok' || q.get('pay') === 'fail') handlePayReturn(q);
   else if (location.hash.startsWith('#r=')) openToken(decodeURIComponent(location.hash.slice(3)));
