@@ -206,7 +206,7 @@
     const agree = `<label class="agree"><input type="checkbox" id="payAgree"><span>결과지는 결제 즉시 열리는 디지털 콘텐츠로, 열람 후에는 전자상거래법 제17조 제2항에 따라 청약철회가 제한됨을 확인했어요. 입력 실수로 결과가 잘못 나왔다면 1회 다시 만들어 드려요.</span></label>`;
     const pay = PAY_ON
       ? `${agree}<button type="button" class="btn-main" id="btnPay">${won(price)} 카드로 결제하고 바로 보기</button>
-         <details class="alt-pay"><summary>계좌이체로 신청하기</summary>${transfer}</details>`
+         ${(CFG.adminPublicKeys || []).length ? `<details class="alt-pay"><summary>계좌이체로 신청하기</summary>${transfer}</details>` : ''}`
       : transfer;
     return `<section class="panel lock"><h2 class="sec-title" style="justify-content:center">${kind === 'past' ? r.year + '년 돌아보기 결과지' : r.year + '년 결과지 전체 보기'}</h2>
       <p class="price">${won(price)}</p><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${pay}<p class="note" id="payNote"></p></section>`;

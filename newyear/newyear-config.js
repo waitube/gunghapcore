@@ -15,7 +15,7 @@ window.NEWYEAR_CONFIG = {
 
   // 결제 켜기: 결제 서버(Cloudflare Worker)에 신년운세 상품을 추가한 뒤 true 로 바꾸세요.
   //  false 이면 계좌이체 + 관리자 해제코드로만 팝니다(관리자 화면: 주소 끝 #admin).
-  payEnabled: false,
+  payEnabled: true,
 
   // 관리자 해제코드 — 관리자 화면(주소 끝 #admin)에서 만든 "공개 열쇠"를 따옴표 안에 넣으세요.
   //  공개 열쇠는 알려져도 안전합니다(서명을 확인만 할 수 있고 만들 수는 없음). 비밀 열쇠는 절대 여기에 넣지 마세요.
