@@ -6,7 +6,7 @@
   <atom:link href="https://gunghapcore.kr/rss.xml" rel="self" type="application/rss+xml"/>
   <description>연인·직장·가족까지 사주로 보는 무료 궁합</description>
   <language>ko</language>
-  <lastBuildDate>Sat, 05 Dec 2026 12:00:00 +0900</lastBuildDate>
+  <lastBuildDate>Mon, 28 Dec 2026 12:00:00 +0900</lastBuildDate>
   <item>
     <title>궁합코어 — 연인·직장·가족까지 사주로 보는 무료 궁합</title>
     <link>https://gunghapcore.kr/</link>
@@ -62,6 +62,83 @@
     <guid isPermaLink="true">https://gunghapcore.kr/sample/</guid>
     <description>궁합코어 상세 리포트(9,900원)가 어떤 내용인지 가상의 두 사람으로 미리 보는 예시입니다.</description>
     <pubDate>Sat, 05 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>내 일간 찾기 — 사주 일간 10가지 성격과 궁합 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/</guid>
+    <description>생년월일만 넣으면 내 일간을 바로 찾아 드려요. 갑목부터 계수까지 일간 10가지의 성격과 서로의 궁합을 쉬운 말로 정리했어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>갑목 일간 특징과 궁합 — 갑목과 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/gapmok/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/gapmok/</guid>
+    <description>갑목(甲木) 일간은 큰 나무에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>을목 일간 특징과 궁합 — 을목과 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/eulmok/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/eulmok/</guid>
+    <description>을목(乙木) 일간은 꽃과 덩굴에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>병화 일간 특징과 궁합 — 병화와 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/byeonghwa/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/byeonghwa/</guid>
+    <description>병화(丙火) 일간은 태양에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>정화 일간 특징과 궁합 — 정화와 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/jeonghwa/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/jeonghwa/</guid>
+    <description>정화(丁火) 일간은 촛불에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>무토 일간 특징과 궁합 — 무토와 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/mutto/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/mutto/</guid>
+    <description>무토(戊土) 일간은 큰 산에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>기토 일간 특징과 궁합 — 기토와 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/gito/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/gito/</guid>
+    <description>기토(己土) 일간은 논밭에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>경금 일간 특징과 궁합 — 경금과 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/gyeonggeum/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/gyeonggeum/</guid>
+    <description>경금(庚金) 일간은 바위와 쇠에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>신금 일간 특징과 궁합 — 신금과 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/singeum/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/singeum/</guid>
+    <description>신금(辛金) 일간은 보석에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>임수 일간 특징과 궁합 — 임수와 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/imsu/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/imsu/</guid>
+    <description>임수(壬水) 일간은 바다와 강에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
+  </item>
+  <item>
+    <title>계수 일간 특징과 궁합 — 계수와 잘 맞는 일간 10가지 | 궁합코어</title>
+    <link>https://gunghapcore.kr/ilgan/gyesu/</link>
+    <guid isPermaLink="true">https://gunghapcore.kr/ilgan/gyesu/</guid>
+    <description>계수(癸水) 일간은 빗물과 이슬에 비유돼요. 성격과 연애, 일하는 방식, 그리고 열 가지 일간과 만났을 때의 궁합을 하나씩 풀었어요.</description>
+    <pubDate>Fri, 25 Dec 2026 12:00:00 +0900</pubDate>
   </item>
 </channel>
 </rss>
