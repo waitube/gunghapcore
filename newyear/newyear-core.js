@@ -122,7 +122,8 @@
     return { list, def, thisYear: y };
   }
   function kindOf(year, now) { return year >= now.getFullYear() ? 'current' : 'past'; }
-  function priceOf(kind, cfg) { return kind === 'past' ? cfg.pricePast : cfg.priceCurrent; }
+  function onSale(kind, cfg) { return kind !== 'past' && !!cfg.saleEnd && Date.now() < Date.parse(cfg.saleEnd); }
+  function priceOf(kind, cfg) { return kind === 'past' ? cfg.pricePast : onSale(kind, cfg) ? cfg.priceSale : cfg.priceCurrent; }
 
   /* ---------- 결과지 링크(주문 코드) ----------
      생년월일은 링크의 # 뒤(휴대폰 안)에만 있고, 결제 서버에는 그 해시값만 보낸다. */
@@ -150,5 +151,5 @@
     return 'ny1-' + Array.from(new Uint8Array(buf)).slice(0, 20).map(b => b.toString(16).padStart(2, '0')).join('');
   }
 
-  root.NewYearCore = { analyze, yearRange, kindOf, priceOf, encodeOrder, decodeOrder, orderHash, fill, firstSentence, verdictOf, monthsOf, yearNameOf };
+  root.NewYearCore = { analyze, yearRange, kindOf, priceOf, onSale, encodeOrder, decodeOrder, orderHash, fill, firstSentence, verdictOf, monthsOf, yearNameOf };
 })(typeof window !== 'undefined' ? window : globalThis);

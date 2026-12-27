@@ -209,7 +209,7 @@
          ${(CFG.adminPublicKeys || []).length ? `<details class="alt-pay"><summary>계좌이체로 신청하기</summary>${transfer}</details>` : ''}`
       : transfer;
     return `<section class="panel lock"><h2 class="sec-title" style="justify-content:center">${kind === 'past' ? r.year + '년 돌아보기 결과지' : r.year + '년 결과지 전체 보기'}</h2>
-      <p class="price">${won(price)}</p><ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${pay}<p class="note" id="payNote"></p></section>`;
+      ${NY.onSale(kind, CFG) ? `<p class="sale">${esc(CFG.saleHook.replace('{year}', r.year))}</p>` : ''}<p class="price">${won(price)}</p>${NY.onSale(kind, CFG) ? `<p class="sale-note">${esc(CFG.saleNote)}</p>` : ''}<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${pay}<p class="note" id="payNote"></p></section>`;
   }
 
   /* ---------------- 카드·공유 ---------------- */

@@ -9,6 +9,9 @@ window.NEWYEAR_CONFIG = {
   // 가격 (원)
   priceCurrent: 9900,   // 올해·다음 해 결과지
   pricePast: 4900,      // 지난해 결과지
+  // 설날 할인: 아래 시각(한국 시간) 전까지 올해·다음 해 결과지를 priceSale 로 팔고, 그 뒤 저절로 priceCurrent 로 돌아갑니다.
+  //  실제 결제 금액은 결제 서버(Cloudflare Worker)가 정하므로, 바꿀 때는 서버의 NY_PRICE·NY_SALE_END 도 똑같이 바꿔야 합니다.
+  priceSale: 4900, saleEnd: '2027-02-08T00:00:00+09:00', saleHook: '{year}년, 나에게 좋은 달은 언제일까요?', saleNote: '설날(2월 7일)까지는 커피 한 잔 값, 4,900원에 확인해 보세요. 2월 8일부터는 9,900원이에요.',
 
   // 다음 해 운세를 여는 달 (11 = 매년 11월 1일부터 다음 해 선택 가능)
   openNextYearMonth: 11,
