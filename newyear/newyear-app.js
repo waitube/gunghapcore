@@ -131,21 +131,19 @@
       <span class="badge ${r.verdict}">${esc(r.verdictLabel)}</span>
       <span class="badge-sub">${esc(r.verdictSub)}</span>
       <p class="r-god">올해 켜지는 뇌 시스템<br><b>${esc(r.system.icon)} ${esc(r.system.name)}</b> <span class="note">(${esc(r.system.chem)} 비유)</span></p>
-      <div class="kw">${r.keywords.slice(0, 3).map(k => `<span>${esc(k)}</span>`).join('')}</div>
+      <div class="kw">${r.keywords.slice(0, unlocked ? 3 : 1).map(k => `<span>${esc(k)}</span>`).join('')}${unlocked ? '' : '<span class="lk">🔒 두 번째</span><span class="lk">🔒 세 번째</span>'}</div>
       <p class="motto">“${esc(r.motto)}”</p>
     </section>`);
 
     if (!unlocked) {
       if (kind === 'current') {
-        H.push(`<section class="panel"><h2 class="sec-title">한 해 요약</h2><p>${esc(r.summary)}</p></section>`);
-        H.push(`<section class="panel"><h2 class="sec-title">분야별 한 줄</h2>${r.fields.map(f =>
-          `<div class="field"><h3>${esc(f.name)}${f.focus ? ' <small class="tag">중심</small>' : ''}</h3><p>${esc(f.line)}</p></div>`).join('')}</section>`);
-        H.push(shareBox(false));
+        H.push(teaseMonths(r), teaseFields(r));
       } else {
         H.push(`<section class="panel"><h2 class="sec-title">${r.year}년 돌아보기</h2><p>${esc(NY.fill(T.PAST_INTRO, { 연도: r.year, 간지: r.gz }))}</p>
           <p class="note">지난해는 결과지에서 총운·분야별 풀이·월별 흐름을 모두 볼 수 있어요.</p></section>`);
       }
       H.push(lockBox(kind, r, inp));
+      if (kind === 'current') H.push(shareBox(false));
     } else {
       H.push(`<section class="panel"><h2 class="sec-title">${kind === 'past' ? '그해의 총운' : '올해의 총운'}</h2>
         <p>${esc(r.tierText)}</p><p style="margin-top:10px">${esc(r.total)}</p>
@@ -175,6 +173,27 @@
     putArt($('result').querySelector('.r-head'), (IMG.zodiac || {})[r.gz.slice(-1)]);
     bindResult();
     show('result');
+  }
+
+  /* 무료 화면: 답은 싣지 않고 궁금한 점만 보여 줍니다. 풀이 글과 달 이름은 결제한 결과지에만 넣습니다. */
+  const ASK = {
+    학업: '어떤 공부 방법이 나에게 맞을까요?', 진로: '지금 무엇을 준비하면 좋을까요?', 커리어: '나설 때일까요, 다질 때일까요?',
+    재물: '돈의 흐름은 어떻게 움직일까요?', 금전: '쓰고 모으는 균형은 어떨까요?', 승진: '내 자리는 어떻게 달라질까요?',
+    건강: '어떤 생활 습관이 힘이 될까요?', 관계: '사람들과의 거리는 어떻게 달라질까요?', 가정: '우리 집 분위기는 어떨까요?',
+  };
+  function teaseMonths(r) {
+    const n = {}; r.months.forEach(m => { const k = m.weather.icon; (n[k] = n[k] || { w: m.weather.word, c: 0 }).c++; });
+    const order = Object.keys(T.WEATHER).map(v => T.WEATHER[v].icon).filter((k, i, a) => n[k] && a.indexOf(k) === i);
+    return `<section class="panel"><h2 class="sec-title">${inp0(r)} 열두 달 날씨</h2>
+      <div class="cnt">${order.map(k => `<div><span>${k}</span><b>${n[k].c}달</b><small>${esc(n[k].w)}</small></div>`).join('')}</div>
+      <div class="wx-strip">${r.months.map(() => '<div class="wx"><span>❔</span><b>?월</b></div>').join('')}</div>
+      <p class="ask">어느 달이 맑고, 어느 달에 우산이 필요할까요?</p></section>`;
+  }
+  const inp0 = r => r.input.name ? esc(r.input.name) + '님의' : '나의';
+  function teaseFields(r) {
+    return `<section class="panel"><h2 class="sec-title">${r.year}년, 이런 점이 궁금하지 않으세요?</h2>${r.fields.map(f =>
+      `<div class="field locked"><h3>${esc(f.name)}</h3><p>${esc(ASK[f.name] || '올해는 어떻게 흐를까요?')}</p><span aria-label="결과지에서 열려요">🔒</span></div>`).join('')}
+      <p class="note">답은 아래 결과지에서 바로 열려요.</p></section>`;
   }
 
   /* 결과지 마지막 선물: 태어난 날(일주)에 맞는 그림 카드. 결제한 결과지에만 나옵니다. */
@@ -233,7 +252,7 @@
 
   function shareBox(full) {
     return `<section class="panel share-box"><h2 class="sec-title" style="justify-content:center">${full ? '운세 카드 (전체)' : '운세 카드'}</h2>
-      <p>${full ? '분야별 한 줄과 좋은 달까지 담은 카드예요.' : '올해의 기운과 키워드를 담은 카드예요.'} 생년월일은 들어가지 않아요.</p>
+      <p>${full ? '분야별 한 줄과 좋은 달까지 담은 카드예요.' : '올해의 이름과 한마디를 담은 카드예요.'} 생년월일은 들어가지 않아요.</p>
       <button type="button" class="btn-main" data-card="${full ? 'full' : 'free'}">운세 카드 만들기</button>
       <div class="btn-row"><button type="button" class="btn-sub" id="btnShare">공유하기</button><button type="button" class="btn-sub" id="btnKakao">카카오톡</button></div>
       <p class="toast" id="shareToast"></p></section>`;

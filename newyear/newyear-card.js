@@ -1,6 +1,6 @@
 /* ============================================================
    newyear-card.js — 폰 저장·공유용 1장 카드 (1080×1920 PNG, 휴대폰 안에서 그림)
-   - 무료 카드: 판정·키워드·한마디·요약
+   - 무료 카드: 판정·키워드 하나·한마디 (풀이는 싣지 않음)
    - 전체 카드(결제 후): + 분야별 한 줄, 좋은 달·살필 달
    - 생년월일은 넣지 않는다. 이름은 입력했을 때만.
    ============================================================ */
@@ -83,7 +83,7 @@
 
     // 키워드
     y += 70; ctx.font = `700 36px ${SANS}`;
-    const kws = r.keywords.slice(0, 3); const ws = kws.map(k => ctx.measureText(k).width + 60); const tot = ws.reduce((a, b) => a + b, 0) + 24 * (kws.length - 1);
+    const kws = r.keywords.slice(0, full ? 3 : 1); const ws = kws.map(k => ctx.measureText(k).width + 60); const tot = ws.reduce((a, b) => a + b, 0) + 24 * (kws.length - 1);
     let x = (W - tot) / 2;
     kws.forEach((k, i) => { ctx.fillStyle = C.paper2; rr(ctx, x, y, ws[i], 70, 35); ctx.fill(); text(ctx, k, x + ws[i] / 2, y + 48, `700 36px ${SANS}`, C.ink, 'center'); x += ws[i] + 24; });
 
@@ -111,9 +111,15 @@
         text(ctx, m.solarMonth + '월', cx + cw / 2, cy + 84, `700 25px ${SANS}`, C.ink2, 'center');
       });
     } else {
-      y = para(ctx, r.summary, W / 2, y, 840, `400 40px ${SANS}`, 64, C.ink, 6, 'center');
-      y += 60;
-      para(ctx, '분야별 풀이와 좋은 달·살필 달은 결과지에서 확인하세요', W / 2, Math.max(y, 1540), 840, `700 34px ${SANS}`, 50, C.ink3, 2, 'center');
+      // 무료 카드에는 풀이를 싣지 않고, 열두 달을 물음표로만 보여 줍니다.
+      text(ctx, '나의 열두 달 날씨는?', W / 2, y + 20, `900 46px ${SANS}`, C.ink, 'center'); y += 70;
+      const cw = (W - 280 - 5 * 14) / 6;
+      r.months.forEach((m, i) => {
+        const cx = 140 + (i % 6) * (cw + 14), cy = y + Math.floor(i / 6) * 134;
+        ctx.fillStyle = C.paper; rr(ctx, cx, cy, cw, 120, 18); ctx.fill();
+        text(ctx, '?', cx + cw / 2, cy + 80, `900 56px ${SANS}`, '#B26BFF', 'center');
+      });
+      para(ctx, '맑은 달과 우산이 필요한 달, 결과지에서 확인해 보세요', W / 2, Math.max(y + 340, 1540), 840, `700 34px ${SANS}`, 50, C.ink3, 2, 'center');
     }
 
     // 바닥
