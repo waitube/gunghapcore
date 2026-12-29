@@ -173,5 +173,5 @@ label.btn-sub{cursor:pointer}
 .cnt div{flex:1;text-align:center;background:var(--paper);border-radius:12px;padding:10px 4px}
 .cnt span{display:block;font-size:24px;line-height:1.3}.cnt b{display:block;font-size:17px}.cnt small{font-size:12px;color:var(--ink-2);white-space:nowrap}
 .ask{text-align:center;font-weight:700;font-size:15px;word-break:keep-all}
-.field.locked{display:grid;grid-template-columns:1fr auto;column-gap:10px;align-items:center}
-.field.locked p{grid-column:1}.field.locked span{grid-column:2;grid-row:1/span 2;opacity:.8}
+.field.locked .q{color:var(--ink);font-weight:500}
+.field.locked .blur{margin-top:4px;filter:blur(5px);opacity:.75;user-select:none;-webkit-user-select:none;pointer-events:none}

@@ -190,10 +190,13 @@
       <p class="ask">어느 달이 맑고, 어느 달에 우산이 필요할까요?</p></section>`;
   }
   const inp0 = r => r.input.name ? esc(r.input.name) + '님의' : '나의';
+  // 첫 분야만 한 줄을 열어 주고, 나머지는 흐린 자리만 보입니다. 흐린 글은 모든 분야가 똑같은 채움 글이라 꺼내 봐도 풀이가 나오지 않습니다.
+  const BLUR = '결제하면 이 자리에 나에게 맞춘 풀이가 선명하게 열립니다. 분야마다 올해의 흐름을 자세히 담았어요.';
   function teaseFields(r) {
-    return `<section class="panel"><h2 class="sec-title">${r.year}년, 이런 점이 궁금하지 않으세요?</h2>${r.fields.map(f =>
-      `<div class="field locked"><h3>${esc(f.name)}</h3><p>${esc(ASK[f.name] || '올해는 어떻게 흐를까요?')}</p><span aria-label="결과지에서 열려요">🔒</span></div>`).join('')}
-      <p class="note">답은 아래 결과지에서 바로 열려요.</p></section>`;
+    return `<section class="panel"><h2 class="sec-title">${r.year}년 분야별 풀이</h2>${r.fields.map((f, i) => i === 0
+      ? `<div class="field"><h3>${esc(f.name)} <small class="tag">맛보기</small></h3><p>${esc(f.line)}</p></div>`
+      : `<div class="field locked"><h3>${esc(f.name)} <span aria-hidden="true">🔒</span></h3><p class="q">${esc(ASK[f.name] || '올해는 어떻게 흐를까요?')}</p><p class="blur" aria-hidden="true">${BLUR}</p></div>`).join('')}
+      <p class="note">흐린 부분은 아래 결과지에서 바로 열려요.</p></section>`;
   }
 
   /* 결과지 마지막 선물: 태어난 날(일주)에 맞는 그림 카드. 결제한 결과지에만 나옵니다. */
