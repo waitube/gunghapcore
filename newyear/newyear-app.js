@@ -168,7 +168,7 @@
         <p class="note">이 링크로 언제든 다시 열 수 있어요. 생년월일이 담겨 있으니 다른 사람에게는 위의 "공유하기"를 써 주세요.</p>
         <input id="myLink" readonly value="${esc(SITE + '#r=' + token)}"><button type="button" class="btn-sub" id="copyMy" style="margin-top:8px">링크 복사</button><p class="toast" id="myToast"></p></section>`);
     }
-    if (unlocked && CFG.dayCards) H.push(giftBox(r, inp));
+    if (unlocked && token && CFG.dayCards) H.push(giftBox(r, inp));
     H.push(`<p class="note" style="text-align:center;margin:8px 0 0">${esc(T.DISCLAIMER)}</p>
       <p class="note" style="text-align:center">엔진 ${esc(r.engineVersion)} · 4신(용신·희신·병신·약신), 세운·월운은 지지 기준 · 사주 용어로는 세운 지지 ${esc(r.godName)}</p>`);
     $('result').innerHTML = H.join('');
@@ -182,12 +182,34 @@
   const teaser = (r, inp) => !CFG.dayCardsBlur ? '' : `<div class="tease" id="teaseBox"><p class="tease-t">결제하면 <b>${inp.name ? esc(inp.name) + '님만의' : '나만의'} 일주 카드</b>를<br>선물로 드려요</p>
       <div class="tease-pic"><img id="teaseImg" src="${esc(CFG.dayCardsBlur + String(r.dayNo).padStart(2, '0') + '.webp')}" alt="흐리게 보이는 일주 카드"><span>🎁 결제하면 선명하게 열려요</span></div>
       <p class="note">태어난 날에 맞춘 60가지 그림 가운데 한 장이에요. 결과지 끝에서 휴대폰에 저장할 수 있어요.</p></div>`;
-  const giftSrc = r => CFG.dayCards + String(r.dayNo).padStart(2, '0') + '.webp';
+  // 원본 그림은 잠긴 파일(.bin)입니다. 결제 서버가 열람키를 확인한 손님에게만 그 한 장을 여는 열쇠를 줍니다.
+  //  파일 구성: 앞 256바이트 = 결제 서버만 풀 수 있는 열쇠 봉투, 다음 12바이트 = 초기값, 나머지 = 잠긴 그림
+  async function giftUrl(r, token) {
+    const res = await fetch(CFG.dayCards + String(r.dayNo).padStart(2, '0') + '.bin');
+    if (!res.ok) throw new Error('card file');
+    const f = new Uint8Array(await res.arrayBuffer()), dot = token.lastIndexOf('.');
+    const d = await api('/card', { code: await NY.orderHash(token.slice(0, dot)), key: token.slice(dot + 1), w: btoa(String.fromCharCode(...f.subarray(0, 256))) });
+    const k = await crypto.subtle.importKey('raw', Uint8Array.from(atob(d.k), c => c.charCodeAt(0)), 'AES-GCM', false, ['decrypt']);
+    return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({ name: 'AES-GCM', iv: f.subarray(256, 268) }, k, f.subarray(268))], { type: 'image/webp' }));
+  }
+  async function loadGift() {
+    const { r, token } = current, img = $('giftImg'), t = $('giftToast');
+    $('giftSave').hidden = img.hidden = $('giftRetry').hidden = true; t.textContent = '카드를 가져오고 있어요.';
+    try {
+      const u = await giftUrl(r, token);
+      if (!img.isConnected) return;
+      img.src = u; await img.decode(); t.textContent = ''; $('giftSave').hidden = img.hidden = false;
+    } catch (e) {
+      if (!img.isConnected) return;
+      t.textContent = '카드를 가져오지 못했어요. 아래 단추를 다시 눌러 주세요.'; $('giftRetry').hidden = false;
+    }
+  }
   function giftBox(r, inp) {
     return `<section class="panel gift" id="giftBox"><h2 class="sec-title" style="justify-content:center">${r.year}년 나의 카드</h2>
       <p>${inp.name ? esc(inp.name) + '님이' : '내가'} 태어난 날의 기운인 <b>${esc(r.dayGz)}(${esc(r.dayGzHan)}) 일주</b>를 그림에 담은 선물이에요.</p>
-      <img id="giftImg" src="${esc(giftSrc(r))}" alt="${esc(r.dayGz)}일주 그림 카드">
-      <button type="button" class="btn-main" id="giftSave">카드 저장하기</button>
+      <img id="giftImg" hidden alt="${esc(r.dayGz)}일주 그림 카드">
+      <button type="button" class="btn-main" id="giftSave" hidden>카드 저장하기</button>
+      <button type="button" class="btn-sub" id="giftRetry" hidden>카드 다시 가져오기</button>
       <p class="toast" id="giftToast"></p><p class="note">AI로 그린 그림입니다.</p></section>`;
   }
   // 저장용 그림: 카드 아래에 이름과 사이트 주소를 작게 넣습니다. 생년월일은 들어가지 않습니다.
@@ -218,8 +240,8 @@
   function lockBox(kind, r, inp) {
     const price = NY.priceOf(kind, CFG);
     const items = kind === 'past'
-      ? ['그해의 총운과 돌아보기', '분야별 풀이 + 중심 분야 "더 자세히"', '월별 흐름 12개월', '폰 저장용 전체 카드']
-      : ['올해의 총운과 12운성 세기', '분야별 풀이 + 중심 분야 "더 자세히"', '월별 흐름 12개월, 좋은 달·살필 달', '폰 저장용 전체 카드'];
+      ? ['그해의 총운과 돌아보기', '분야별 풀이 + 중심 분야 "더 자세히"', '월별 흐름 12개월', '폰 저장용 전체 카드', ...(CFG.dayCards ? ['내 일주 그림 카드 선물'] : [])]
+      : ['올해의 총운과 12운성 세기', '분야별 풀이 + 중심 분야 "더 자세히"', '월별 흐름 12개월, 좋은 달·살필 달', '폰 저장용 전체 카드', ...(CFG.dayCards ? ['내 일주 그림 카드 선물'] : [])];
     const bank = GC.bank || {};
     // 계좌이체 + 관리자 해제코드 (궁합코어와 같은 순서: 입금 → 신청 코드 보내기 → 결과지 링크 받기)
     const transfer = `
@@ -251,7 +273,7 @@
     const k = $('btnKakao'); if (k) k.addEventListener('click', shareKakao);
     const p = $('btnPay'); if (p) p.addEventListener('click', pay);
     const ti = $('teaseImg'); if (ti) ti.addEventListener('error', () => { $('teaseBox').hidden = true; });
-    const gi = $('giftImg'); if (gi) gi.addEventListener('error', () => { $('giftBox').hidden = true; });
+    const gr = $('giftRetry'); if (gr) { gr.addEventListener('click', loadGift); loadGift(); }
     const gs = $('giftSave'); if (gs) gs.addEventListener('click', async () => {
       gs.disabled = true; $('giftToast').textContent = '';
       try { await saveImage(await giftBlob(), `나의카드_${current.r.year}_${current.r.dayGz}.png`); track('ny_gift_save', {}); }
