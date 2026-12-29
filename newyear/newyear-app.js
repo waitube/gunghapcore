@@ -199,17 +199,19 @@
       const u = await giftUrl(r, token);
       if (!img.isConnected) return;
       img.src = u; await img.decode(); t.textContent = ''; $('giftSave').hidden = img.hidden = false;
+      if (/[?&]card=1/.test(location.search)) $('giftBox').scrollIntoView({ block: 'center' });
     } catch (e) {
       if (!img.isConnected) return;
       t.textContent = '카드를 가져오지 못했어요. 아래 단추를 다시 눌러 주세요.'; $('giftRetry').hidden = false;
     }
   }
   function giftBox(r, inp) {
-    return `<section class="panel gift" id="giftBox"><h2 class="sec-title" style="justify-content:center">${r.year}년 나의 카드</h2>
+    return `<section class="panel gift" id="giftBox"><h2 class="sec-title" style="justify-content:center">🎁 선물 · 내 일주 카드</h2>
       <p>${inp.name ? esc(inp.name) + '님이' : '내가'} 태어난 날의 기운인 <b>${esc(r.dayGz)}(${esc(r.dayGzHan)}) 일주</b>를 그림에 담은 선물이에요.</p>
       <img id="giftImg" hidden alt="${esc(r.dayGz)}일주 그림 카드">
-      <button type="button" class="btn-main" id="giftSave" hidden>카드 저장하기</button>
+      <button type="button" class="btn-main" id="giftSave" hidden>일주 카드 저장하기</button>
       <button type="button" class="btn-sub" id="giftRetry" hidden>카드 다시 가져오기</button>
+      <button type="button" class="btn-sub" id="giftLink" hidden>링크 복사하기</button>
       <p class="toast" id="giftToast"></p><p class="note">AI로 그린 그림입니다.</p></section>`;
   }
   // 저장용 그림: 카드 아래에 이름과 사이트 주소를 작게 넣습니다. 생년월일은 들어가지 않습니다.
@@ -230,9 +232,9 @@
   }
 
   function shareBox(full) {
-    return `<section class="panel share-box"><h2 class="sec-title" style="justify-content:center">${full ? '전체 카드' : '공유 카드'}</h2>
+    return `<section class="panel share-box"><h2 class="sec-title" style="justify-content:center">${full ? '운세 카드 (전체)' : '운세 카드'}</h2>
       <p>${full ? '분야별 한 줄과 좋은 달까지 담은 카드예요.' : '올해의 기운과 키워드를 담은 카드예요.'} 생년월일은 들어가지 않아요.</p>
-      <button type="button" class="btn-main" data-card="${full ? 'full' : 'free'}">카드 만들기</button>
+      <button type="button" class="btn-main" data-card="${full ? 'full' : 'free'}">운세 카드 만들기</button>
       <div class="btn-row"><button type="button" class="btn-sub" id="btnShare">공유하기</button><button type="button" class="btn-sub" id="btnKakao">카카오톡</button></div>
       <p class="toast" id="shareToast"></p></section>`;
   }
@@ -276,10 +278,11 @@
     const gr = $('giftRetry'); if (gr) { gr.addEventListener('click', loadGift); loadGift(); }
     const gs = $('giftSave'); if (gs) gs.addEventListener('click', async () => {
       gs.disabled = true; $('giftToast').textContent = '';
-      try { await saveImage(await giftBlob(), `나의카드_${current.r.year}_${current.r.dayGz}.png`); track('ny_gift_save', {}); }
+      try { await saveGift(); }
       catch (e) { $('giftToast').textContent = '저장하지 못했어요. 그림을 길게 눌러 저장해 주세요.'; }
       finally { gs.disabled = false; }
     });
+    const gl = $('giftLink'); if (gl) gl.addEventListener('click', () => copy(outUrl(true), $('giftToast')));
     const c = $('copyMy'); if (c) c.addEventListener('click', () => copy($('myLink').value, $('myToast')));
     const oc = $('orderCode');
     if (oc) {
@@ -294,6 +297,7 @@
   async function openCard(full) {
     const cv = await makeCard(full);
     $('cardImg').src = cv.toDataURL('image/png');
+    $('cardToast').textContent = ''; $('cardLink').hidden = true;
     $('cardModal').hidden = false;
     track('ny_card_open', { full: !!full });
   }
@@ -343,21 +347,46 @@
     try { await navigator.clipboard.writeText(t); toast.textContent = '복사했어요. 원하는 곳에 붙여 넣어 주세요.'; }
     catch (e) { toast.textContent = '복사하지 못했어요. 길게 눌러 직접 복사해 주세요.'; }
   }
-  // 휴대폰: 공유 시트의 "이미지 저장"으로 사진첩에 저장 / PC: 파일 내려받기
-  async function saveImage(blob, name) {
-    const file = new File([blob], name, { type: 'image/png' });
-    if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-    }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  /* 그림 저장: 화면마다 되는 방법이 다릅니다.
+     · 카카오톡·인스타그램 같은 앱 안 화면은 저장이 막혀 있어, 결제한 결과지를 인터넷 앱으로 다시 엽니다.
+     · 아이폰은 공유 창에 "이미지 저장"이 있고, 안드로이드 공유 창에는 없어서 바로 내려받습니다. */
+  const UA = navigator.userAgent, ANDROID = /Android/i.test(UA), IOS = /iPhone|iPad|iPod/i.test(UA), KAKAO = /KAKAOTALK/i.test(UA);
+  const IN_APP = KAKAO || /; wv\)|Instagram|Barcelona|FBAN|FBAV|NAVER\(inapp|DaumApps|\bLine\//i.test(UA);
+  // 인터넷 앱에서 같은 결과를 다시 여는 주소. 생년월일은 # 뒤에만 있어 서버로 가지 않습니다.
+  const outUrl = card => SITE + (card ? '?card=1' : '') + (current.token ? '#r=' + current.token : '#f=' + NY.encodeOrder(current.inp));
+  function openOutside(url) {
+    if (KAKAO) location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(url);
+    else if (ANDROID) location.href = url.replace(/^https:/, 'intent:') + '#Intent;scheme=https;action=android.intent.action.VIEW;end';
   }
+  async function saveImage(blob, name) {
+    if (IOS) {
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ files: [file] }); return 'share'; } catch (e) { if (e.name === 'AbortError') return 'cancel'; }
+      }
+    }
+    const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 60000);
+    return 'download';
+  }
+  async function saveCard(getBlob, name, t, link, isGift) {
+    if (IN_APP && ANDROID) {
+      t.textContent = '이 앱 안에서는 저장이 막혀 있어서 인터넷 앱으로 열어 드려요. 열린 화면에서 저장 단추를 한 번 더 눌러 주세요. 열리지 않으면 링크를 복사해 크롬에 붙여 넣어 주세요.';
+      link.hidden = false; track('ny_card_outside', { gift: isGift }); openOutside(outUrl(isGift)); return;
+    }
+    const how = await saveImage(await getBlob(), name);
+    if (how === 'download') t.textContent = window.top !== window ? '이 화면에서는 저장이 막혀 있을 수 있어요. 크롬 같은 인터넷 앱에서 열어 저장해 주세요.'
+      : ANDROID ? '카드를 내려받았어요. 갤러리나 "내 파일"의 다운로드 폴더에서 볼 수 있어요.' : '카드를 내려받았어요.';
+    if (how !== 'cancel') track(isGift ? 'ny_gift_save' : 'ny_card_save', {});
+  }
+  const saveGift = () => saveCard(giftBlob, `mycard-${current.r.year}-${String(current.r.dayNo).padStart(2, '0')}.png`, $('giftToast'), $('giftLink'), true);
   function bindModal() {
+    $('cardLink').addEventListener('click', () => copy(outUrl(false), $('cardToast')));
     $('cardClose').addEventListener('click', () => { $('cardModal').hidden = true; });
     $('cardModal').addEventListener('click', e => { if (e.target === $('cardModal')) $('cardModal').hidden = true; });
     $('cardSave').addEventListener('click', async () => {
       if (!cardBlob) return;
-      await saveImage(cardBlob, fileName());
-      track('ny_card_save', {});
+      await saveCard(async () => cardBlob, `newyear-${current.r.year}.png`, $('cardToast'), $('cardLink'), false);
     });
   }
 
@@ -548,6 +577,9 @@
   const q = new URLSearchParams(location.search);
   if (q.get('pay') === 'ok' || q.get('pay') === 'fail') handlePayReturn(q);
   else if (location.hash.startsWith('#r=')) openToken(decodeURIComponent(location.hash.slice(3)));
+  else if (location.hash.startsWith('#f=')) { // 앱 안 화면에서 넘어온 무료 결과
+    const inp = NY.decodeOrder(location.hash.slice(3)); history.replaceState(null, '', location.pathname); if (inp) renderResult(inp, false);
+  }
   else if (location.hash === '#admin') showAdmin();
   window.addEventListener('hashchange', () => { if (location.hash === '#admin') showAdmin(); else if (location.hash.startsWith('#r=')) openToken(decodeURIComponent(location.hash.slice(3))); });
 })();

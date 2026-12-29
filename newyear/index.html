@@ -128,9 +128,11 @@
 <div class="modal" id="cardModal" hidden>
   <div class="modal-box">
     <img id="cardImg" alt="신년운세 카드">
-    <p class="hint center">휴대폰에서는 이미지를 길게 눌러 사진에 저장할 수도 있어요.</p>
+    <p class="hint center">저장 단추가 듣지 않으면 그림을 길게 눌러 보세요.</p>
+    <p class="toast center" id="cardToast"></p>
     <div class="modal-actions">
-      <button type="button" class="btn-main" id="cardSave">카드 저장하기</button>
+      <button type="button" class="btn-main" id="cardSave">운세 카드 저장하기</button>
+      <button type="button" class="btn-sub" id="cardLink" hidden>링크 복사하기</button>
       <button type="button" class="btn-sub" id="cardClose">닫기</button>
     </div>
   </div>
