@@ -93,6 +93,9 @@
     return {
       input: inp, engineVersion: SC.ENGINE_VERSION,
       year: inp.year, gz: row.gzText, gzHan: SC.STEMS_HAN[yg.stem] + SC.BRANCHES_HAN[yg.branch],
+      // 태어난 날의 간지(일주): 60갑자 순서 1~60. 결과지 마지막 '나의 카드' 그림 번호로 씁니다.
+      dayNo: ((6 * saju.day.stem - 5 * saju.day.branch) % 60 + 60) % 60 + 1,
+      dayGz: SC.STEMS[saju.day.stem] + SC.BRANCHES[saju.day.branch], dayGzHan: SC.STEMS_HAN[saju.day.stem] + SC.BRANCHES_HAN[saju.day.branch],
       dayStem: SC.STEMS[saju.day.stem], dayStemHan: SC.STEMS_HAN[saju.day.stem], yinyang,
       godName, branchElem: row.branchElem, stage: row.stage, tier: row.tier,
       system: T.SYSTEMS[godName], yearName: yearNameOf(inp.year),

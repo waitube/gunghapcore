@@ -145,7 +145,7 @@
         H.push(`<section class="panel"><h2 class="sec-title">${r.year}년 돌아보기</h2><p>${esc(NY.fill(T.PAST_INTRO, { 연도: r.year, 간지: r.gz }))}</p>
           <p class="note">지난해는 결과지에서 총운·분야별 풀이·월별 흐름을 모두 볼 수 있어요.</p></section>`);
       }
-      H.push(lockBox(kind, r));
+      H.push(lockBox(kind, r, inp));
     } else {
       H.push(`<section class="panel"><h2 class="sec-title">${kind === 'past' ? '그해의 총운' : '올해의 총운'}</h2>
         <p>${esc(r.tierText)}</p><p style="margin-top:10px">${esc(r.total)}</p>
@@ -168,12 +168,43 @@
         <p class="note">이 링크로 언제든 다시 열 수 있어요. 생년월일이 담겨 있으니 다른 사람에게는 위의 "공유하기"를 써 주세요.</p>
         <input id="myLink" readonly value="${esc(SITE + '#r=' + token)}"><button type="button" class="btn-sub" id="copyMy" style="margin-top:8px">링크 복사</button><p class="toast" id="myToast"></p></section>`);
     }
+    if (unlocked && CFG.dayCards) H.push(giftBox(r, inp));
     H.push(`<p class="note" style="text-align:center;margin:8px 0 0">${esc(T.DISCLAIMER)}</p>
       <p class="note" style="text-align:center">엔진 ${esc(r.engineVersion)} · 4신(용신·희신·병신·약신), 세운·월운은 지지 기준 · 사주 용어로는 세운 지지 ${esc(r.godName)}</p>`);
     $('result').innerHTML = H.join('');
     putArt($('result').querySelector('.r-head'), (IMG.zodiac || {})[r.gz.slice(-1)]);
     bindResult();
     show('result');
+  }
+
+  /* 결과지 마지막 선물: 태어난 날(일주)에 맞는 그림 카드. 결제한 결과지에만 나옵니다. */
+  // 결제 전 화면: 미리 흐리게 만든 작은 그림만 씁니다. 원본은 이 화면에서 불러오지 않습니다.
+  const teaser = (r, inp) => !CFG.dayCardsBlur ? '' : `<div class="tease" id="teaseBox"><p class="tease-t">결제하면 <b>${inp.name ? esc(inp.name) + '님만의' : '나만의'} 일주 카드</b>를<br>선물로 드려요</p>
+      <div class="tease-pic"><img id="teaseImg" src="${esc(CFG.dayCardsBlur + String(r.dayNo).padStart(2, '0') + '.webp')}" alt="흐리게 보이는 일주 카드"><span>🎁 결제하면 선명하게 열려요</span></div>
+      <p class="note">태어난 날에 맞춘 60가지 그림 가운데 한 장이에요. 결과지 끝에서 휴대폰에 저장할 수 있어요.</p></div>`;
+  const giftSrc = r => CFG.dayCards + String(r.dayNo).padStart(2, '0') + '.webp';
+  function giftBox(r, inp) {
+    return `<section class="panel gift" id="giftBox"><h2 class="sec-title" style="justify-content:center">${r.year}년 나의 카드</h2>
+      <p>${inp.name ? esc(inp.name) + '님이' : '내가'} 태어난 날의 기운인 <b>${esc(r.dayGz)}(${esc(r.dayGzHan)}) 일주</b>를 그림에 담은 선물이에요.</p>
+      <img id="giftImg" src="${esc(giftSrc(r))}" alt="${esc(r.dayGz)}일주 그림 카드">
+      <button type="button" class="btn-main" id="giftSave">카드 저장하기</button>
+      <p class="toast" id="giftToast"></p><p class="note">AI로 그린 그림입니다.</p></section>`;
+  }
+  // 저장용 그림: 카드 아래에 이름과 사이트 주소를 작게 넣습니다. 생년월일은 들어가지 않습니다.
+  async function giftBlob() {
+    const { r, inp } = current, img = $('giftImg');
+    await img.decode();
+    await document.fonts.ready;
+    const w = img.naturalWidth, h = img.naturalHeight, foot = Math.round(w * .17), c = document.createElement('canvas');
+    c.width = w; c.height = h + foot;
+    const x = c.getContext('2d');
+    x.fillStyle = '#11182B'; x.fillRect(0, 0, w, h + foot);
+    x.drawImage(img, 0, 0, w, h);
+    x.textAlign = 'center'; x.fillStyle = '#F4F6FF'; x.font = `700 ${Math.round(w * .042)}px 'Noto Sans KR',sans-serif`;
+    x.fillText(`${inp.name ? inp.name + '님의 ' : ''}${r.year}년 나의 카드 · ${r.dayGz}`, w / 2, h + foot * .45);
+    x.fillStyle = '#8F97BC'; x.font = `400 ${Math.round(w * .03)}px 'Noto Sans KR',sans-serif`;
+    x.fillText('gunghapcore.kr', w / 2, h + foot * .8);
+    return new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/png'));
   }
 
   function shareBox(full) {
@@ -184,7 +215,7 @@
       <p class="toast" id="shareToast"></p></section>`;
   }
 
-  function lockBox(kind, r) {
+  function lockBox(kind, r, inp) {
     const price = NY.priceOf(kind, CFG);
     const items = kind === 'past'
       ? ['그해의 총운과 돌아보기', '분야별 풀이 + 중심 분야 "더 자세히"', '월별 흐름 12개월', '폰 저장용 전체 카드']
@@ -209,7 +240,7 @@
          ${(CFG.adminPublicKeys || []).length ? `<details class="alt-pay"><summary>계좌이체로 신청하기</summary>${transfer}</details>` : ''}`
       : transfer;
     return `<section class="panel lock"><h2 class="sec-title" style="justify-content:center">${kind === 'past' ? r.year + '년 돌아보기 결과지' : r.year + '년 결과지 전체 보기'}</h2>
-      ${NY.onSale(kind, CFG) ? `<p class="sale">${esc(CFG.saleHook.replace('{year}', r.year))}</p>` : ''}<p class="price">${won(price)}</p>${NY.onSale(kind, CFG) ? `<p class="sale-note">${esc(CFG.saleNote)}</p>` : ''}<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${pay}<p class="note" id="payNote"></p></section>`;
+      ${NY.onSale(kind, CFG) ? `<p class="sale">${esc(CFG.saleHook.replace('{year}', r.year))}</p>` : ''}<p class="price">${won(price)}</p>${NY.onSale(kind, CFG) ? `<p class="sale-note">${esc(CFG.saleNote)}</p>` : ''}<ul>${items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>${teaser(r, inp)}${pay}<p class="note" id="payNote"></p></section>`;
   }
 
   /* ---------------- 카드·공유 ---------------- */
@@ -219,6 +250,14 @@
     const s = $('btnShare'); if (s) s.addEventListener('click', shareCard);
     const k = $('btnKakao'); if (k) k.addEventListener('click', shareKakao);
     const p = $('btnPay'); if (p) p.addEventListener('click', pay);
+    const ti = $('teaseImg'); if (ti) ti.addEventListener('error', () => { $('teaseBox').hidden = true; });
+    const gi = $('giftImg'); if (gi) gi.addEventListener('error', () => { $('giftBox').hidden = true; });
+    const gs = $('giftSave'); if (gs) gs.addEventListener('click', async () => {
+      gs.disabled = true; $('giftToast').textContent = '';
+      try { await saveImage(await giftBlob(), `나의카드_${current.r.year}_${current.r.dayGz}.png`); track('ny_gift_save', {}); }
+      catch (e) { $('giftToast').textContent = '저장하지 못했어요. 그림을 길게 눌러 저장해 주세요.'; }
+      finally { gs.disabled = false; }
+    });
     const c = $('copyMy'); if (c) c.addEventListener('click', () => copy($('myLink').value, $('myToast')));
     const oc = $('orderCode');
     if (oc) {
@@ -282,17 +321,20 @@
     try { await navigator.clipboard.writeText(t); toast.textContent = '복사했어요. 원하는 곳에 붙여 넣어 주세요.'; }
     catch (e) { toast.textContent = '복사하지 못했어요. 길게 눌러 직접 복사해 주세요.'; }
   }
+  // 휴대폰: 공유 시트의 "이미지 저장"으로 사진첩에 저장 / PC: 파일 내려받기
+  async function saveImage(blob, name) {
+    const file = new File([blob], name, { type: 'image/png' });
+    if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
   function bindModal() {
     $('cardClose').addEventListener('click', () => { $('cardModal').hidden = true; });
     $('cardModal').addEventListener('click', e => { if (e.target === $('cardModal')) $('cardModal').hidden = true; });
     $('cardSave').addEventListener('click', async () => {
       if (!cardBlob) return;
-      const file = new File([cardBlob], fileName(), { type: 'image/png' });
-      // 휴대폰: 공유 시트의 "이미지 저장"으로 사진첩에 저장 / PC: 파일 내려받기
-      if (/Android|iPhone|iPad/i.test(navigator.userAgent) && navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === 'AbortError') return; }
-      }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(cardBlob); a.download = fileName(); document.body.appendChild(a); a.click(); a.remove();
+      await saveImage(cardBlob, fileName());
       track('ny_card_save', {});
     });
   }

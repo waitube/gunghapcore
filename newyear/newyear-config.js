@@ -35,6 +35,12 @@ window.NEWYEAR_CONFIG = {
     },
   },
 
+  // 결제 선물 '나의 카드' (60갑자 순서 01.webp 갑자 … 60.webp 계해). 둘 다 비워 두면 카드 안내와 카드 칸이 나오지 않습니다.
+  //  dayCardsBlur: 무료 화면에 보이는 흐린 그림 폴더 → 켤 때 'cards-blur/'
+  //  dayCards: 결제 뒤 원본. 이 저장소는 공개라서 원본을 넣지 않습니다. 결제 확인 뒤에만 내려 주는 방법이 준비되면 켭니다.
+  dayCardsBlur: '',
+  dayCards: '',
+
   // 지난해를 몇 년 전까지 고를 수 있게 할지
   pastYears: 10,
 };
