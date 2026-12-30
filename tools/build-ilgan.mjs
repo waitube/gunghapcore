@@ -1,6 +1,7 @@
 // 일간별 안내 페이지(ilgan/)를 만듭니다: node tools/build-ilgan.mjs
-// 글을 고치려면 아래 STEMS·PAIRS 를 고치고 다시 실행하세요. 페이지 파일을 직접 고치면 다음 실행 때 덮어씁니다.
-import { mkdirSync, writeFileSync } from 'node:fs';
+// 글을 고치려면 아래 STEMS·PAIRS 와 pairs-data.mjs 를 고치고 다시 실행하세요. 페이지 파일을 직접 고치면 다음 실행 때 덮어씁니다.
+import { PAIR_PAGES } from './pairs-data.mjs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
 const SITE = 'https://gunghapcore.kr/';
 const ROOT = new URL('../', import.meta.url);
@@ -154,6 +155,8 @@ const jong = w => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0
 const J = (w, a, b) => w + (jong(w) ? a : b);
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const key = (a, b) => `${Math.min(a, b)}-${Math.max(a, b)}`;
+const pairSlug = (a, b) => `${STEMS[Math.min(a, b)].s}-${STEMS[Math.max(a, b)].s}`;
+const pairName = (a, b) => `${STEMS[a].k} ${STEMS[b].k}`;
 const linkTo = (S, t) => `<a href="../${S.s}/">${t || S.k}</a>`;
 
 function kind(a, b) { // 나(a)를 기준으로 본 상대(b)
@@ -238,7 +241,7 @@ STEMS.forEach((S, a) => {
     return `<h2>${name(S)}: ${list.map(b => STEMS[b].k).join('·')}</h2>` + list.map(b => {
       const t = PAIRS[key(a, b)], hap = HAP.has(key(a, b));
       const name2 = a === b ? `${S.k} × ${S.k}` : `${S.k} × ${linkTo(STEMS[b])}`;
-      return `<div class="il-pair"><h3>${name2}${hap ? '<span class="il-hap">천간합</span>' : ''}</h3><p>${t}</p></div>`;
+      return `<div class="il-pair"><h3>${name2}${hap ? '<span class="il-hap">천간합</span>' : ''}</h3><p>${t} <a href="../${pairSlug(a, b)}/">${pairName(a, b)} 궁합 자세히</a></p></div>`;
     }).join('') + (k === 'takes' ? cta(S, 'middle', '그 사람은 나에게 어떤 사람일까?') : '');
   }).join('\n');
   const gives = STEMS.filter((_, b) => kind(a, b) === 'gives').map(x => x.k).join('과 ').replace('화과', '화와').replace('토과', '토와').replace('수과', '수와');
@@ -262,7 +265,7 @@ ${cta(S, 'end', '두 사람 궁합 무료로 보기')}
 <p class="muted"><a href="../../sample/">상세 리포트 예시 먼저 보기</a></p></section>`,
     faq: [
       [`${J(S.k, '과', '와')} 가장 잘 맞는 일간은 무엇인가요?`, `힘을 주는 쪽은 ${gives}, 서로 끌리는 천간합 짝은 ${H.k}입니다. 다만 일간만으로 궁합이 정해지지는 않아서 태어난 달과 날의 다른 글자도 함께 봐야 합니다.`],
-      [`${S.k} 일간인지 어떻게 알 수 있나요?`, `태어난 날의 간지 첫 글자가 '${S.k[0]}'이면 ${S.k} 일간입니다. 일간 찾기에 생년월일을 넣으면 바로 나옵니다.`],
+      [`${S.k} 일간인지 어떻게 알 수 있나요?`, `태어난 날의 간지 첫 글자가 '${S.k[0]}'${J(S.k[0], '이면', '면').slice(1)} ${S.k} 일간입니다. 일간 찾기에 생년월일을 넣으면 바로 나옵니다.`],
     ],
     foot: `<section class="panel"><h2>다른 일간 보기</h2><p class="guide-links">${STEMS.filter(x => x !== S).map(x => linkTo(x)).join('')}</p><p class="guide-links"><a href="../../2027/">2027 신년운세 무료</a><a href="../../sample/">상세 리포트 예시</a></p></section>`,
   }));
@@ -280,6 +283,7 @@ save('ilgan/', page({
 <div class="il-out" id="out" aria-live="polite"></div>
 <p class="muted small">계산은 이 화면에서만 하고 어디에도 저장하지 않아요. 밤 11시 30분 이후에 태어났다면 다음 날로 넣어 주세요.</p></section>
 <section class="panel"><h2>일간 10가지</h2><ul class="il-list">${STEMS.map(S => `<li><a href="${S.s}/"><b>${S.k}</b>${S.img}. ${S.good}</a></li>`).join('')}</ul></section>`,
+  foot: `<section class="panel" id="pairs"><h2>두 일간의 궁합 55가지</h2><p>나와 그 사람의 일간을 알면 바로 골라 보세요.</p>${STEMS.map((S, a) => `<h3>${S.k}</h3><p class="guide-links">${STEMS.map((_, b) => b).filter(b => b >= a).map(b => `<a href="${pairSlug(a, b)}/">${pairName(a, b)}</a>`).join('')}</p>`).join('')}</section>`,
   faq: [
     ['일간과 띠는 어떻게 다른가요?', '띠는 태어난 해의 글자이고, 일간은 태어난 날의 글자입니다. 사주에서는 일간을 나 자신으로 봅니다.'],
     ['태어난 시각을 몰라도 되나요?', '네. 일간은 태어난 날만 알면 됩니다. 다만 밤 11시 30분 이후에 태어났다면 다음 날의 일간으로 봅니다.'],
@@ -314,4 +318,58 @@ save('ilgan/', page({
 })();
 </script>`,
 }));
-console.log('일간 페이지 11장 생성 완료');
+
+// 두 일간 궁합 55장
+const EL = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
+const HAPNAME = { '0-5': '갑기합', '1-6': '을경합', '2-7': '병신합', '3-8': '정임합', '4-9': '무계합' };
+function why(a, b) {
+  const A = STEMS[a], B = STEMS[b], k = kind(a, b), e = S => `${EL[S.el]}(${S.el})`;
+  let t;
+  if (a === b) t = `두 사람의 일간이 똑같이 ${A.k}입니다. 사주에서는 이런 사이를 비견이라고 부르고, 형제나 친구처럼 나란히 선 관계로 봅니다.`;
+  else if (k === 'same') t = `${J(A.k, '과', '와')} ${J(B.k, '은', '는')} 같은 ${e(A)} 기운이지만 음양이 다릅니다. 바탕은 닮았고 드러내는 방식이 달라서, 닮은 만큼 비교도 하게 되는 사이로 봅니다.`;
+  else if (k === 'takes' || k === 'gives') { const [g, r] = k === 'takes' ? [A, B] : [B, A];
+    t = `${e(g)} 기운은 ${e(r)} 기운을 키우는 쪽입니다. 그래서 ${J(g.k, '이', '가')} 힘을 보태고 ${J(r.k, '이', '가')} 그 힘을 받아 자라는 사이로 봅니다. 흐름이 자연스러운 대신, 주는 쪽과 받는 쪽이 정해지기 쉽습니다.`; }
+  else { const [g, r] = k === 'leads' ? [A, B] : [B, A];
+    t = `${e(g)} 기운은 ${e(r)} 기운을 누르는 쪽입니다. 그래서 ${J(g.k, '이', '가')} 이끌고 ${J(r.k, '이', '가')} 맞추는 모양이 되기 쉽습니다. 긴장감이 있는 만큼 서로를 크게 바꾸기도 합니다.`; }
+  if (HAP.has(key(a, b))) t += ` 여기에 더해 두 일간은 ${HAPNAME[key(a, b)]}이라는 천간합 짝입니다. 서로 다른 기운인데도 끌어당긴다고 보는 다섯 짝 가운데 하나입니다.`;
+  return t;
+}
+const pcta = (a, b, from, text) => `<a class="btn-seal cta" href="../../#love" onclick="window.gcTrack&&gcTrack('ilgan_cta',{stem:'${pairSlug(a, b)}',from:'${from}'})">${text}</a>`;
+STEMS.forEach((A, a) => STEMS.forEach((B, b) => {
+  if (b < a) return;
+  const same = a === b, n = pairName(a, b), [hook, x, y, love, work, clash] = PAIR_PAGES[key(a, b)], path = `ilgan/${pairSlug(a, b)}/`;
+  const others = S => { const s = STEMS.indexOf(S); return `<h2>${S.k}의 다른 궁합</h2><p class="guide-links">${STEMS.map((_, c) => c).filter(c => key(s, c) !== key(a, b)).map(c => `<a href="../${pairSlug(s, c)}/">${pairName(s, c)}</a>`).join('')}</p>`; };
+  save(path, page({
+    path, up: '../../',
+    title: `${n} 궁합 — ${hook} | 궁합코어`,
+    desc: `${n} 궁합을 쉬운 말로 풀었어요. ${same ? '닮아서 편한 점과 어려운 점' : '서로를 어떻게 느끼는지'}, 연인·부부 사이, 친구·동료 사이, 부딪히기 쉬운 장면까지 볼 수 있어요.`,
+    h1: `${n} 궁합, ${hook}`,
+    lead: PAIRS[key(a, b)],
+    top: pcta(a, b, 'pair-top', '우리 두 사람 궁합 무료로 보기') + '\n',
+    body: `<section class="panel"><h2>${same ? `${J(A.k, '과', '와')} ${J(A.k, '이', '가')} 만나면` : `${J(A.k, '과', '와')} ${J(B.k, '은', '는')} 어떤 사이일까`}</h2><p>${why(a, b)}</p>
+<h2>${same ? '닮아서 편한 점' : `${J(A.k, '이', '가')} 느끼는 ${B.k}`}</h2><p>${x}</p>
+<h2>${same ? '닮아서 어려운 점' : `${J(B.k, '이', '가')} 느끼는 ${A.k}`}</h2><p>${y}</p></section>
+<section class="panel"><h2>연인·부부라면</h2><p>${love}</p>
+<h2>친구·동료라면</h2><p>${work}</p>
+<h2>부딪히기 쉬운 장면</h2><p>${clash}</p>
+${pcta(a, b, 'pair-middle', '우리도 이런지 확인하기')}</section>
+<section class="panel il-report"><h2>같은 ${n}라도 사이가 다른 이유</h2>
+<p>일간은 사주 여덟 글자 가운데 한 글자입니다. 태어난 해와 달, 날의 다른 글자에 따라 더 편한 사이가 되기도 하고 더 자주 부딪히기도 합니다. 두 사람의 생년월일을 넣으면 여덟 가지 기준 중 두 가지와 궁합 점수를 무료로 보여 드려요.</p>
+<p>상세 리포트(9,900원)에는 나머지 여섯 가지 기준, 두 사람이 부딪히기 쉬운 장면과 푸는 방법, 앞으로 10년의 흐름이 들어 있습니다.</p>
+${pcta(a, b, 'pair-end', '두 사람 궁합 무료로 보기')}
+<p class="muted"><a href="../../sample/">상세 리포트 예시 먼저 보기</a></p></section>`,
+    faq: [
+      [`${same ? `${A.k}끼리는` : `${J(A.k, '과', '와')} ${J(B.k, '은', '는')}`} 궁합이 좋은가요?`, `${PAIRS[key(a, b)]} 다만 일간 하나로 좋고 나쁨이 정해지지는 않습니다. 태어난 달과 날의 다른 글자까지 함께 봐야 합니다.`],
+      [`${same ? `내가 ${A.k}인지` : `내가 ${A.k}인지 ${B.k}인지`} 어떻게 아나요?`, `태어난 날의 간지 첫 글자가 ${same ? `'${A.k[0]}'${J(A.k[0], '이면', '면').slice(1)} ${A.k}입니다` : `'${A.k[0]}'${J(A.k[0], '이면', '면').slice(1)} ${A.k}, '${B.k[0]}'${J(B.k[0], '이면', '면').slice(1)} ${B.k}입니다`}. 내 일간 찾기에 생년월일을 넣으면 바로 나옵니다.`],
+    ],
+    foot: `<section class="panel"><h2>${same ? '이 일간' : '두 일간'} 더 알아보기</h2><p class="guide-links">${[...new Set([A, B])].map(S => linkTo(S, `${S.k} 일간의 성격`)).join('')}<a href="../">내 일간 찾기</a></p>${others(A)}${same ? '' : others(B)}</section>`,
+  }));
+}));
+
+// 사이트 지도와 RSS에 없는 조합 페이지만 더합니다. 글을 고쳤다면 lastmod는 직접 바꿔 주세요.
+const now = new Date(Date.now() + 9 * 3600e3), day = now.toISOString().slice(0, 10);
+const paths = STEMS.flatMap((_, a) => STEMS.map((_, b) => b).filter(b => b >= a).map(b => [a, b]));
+const sm = new URL('sitemap.xml', ROOT), old = readFileSync(sm, 'utf8');
+const add = paths.map(([a, b]) => `${SITE}ilgan/${pairSlug(a, b)}/`).filter(u => !old.includes(`<loc>${u}</loc>`));
+if (add.length) writeFileSync(sm, old.replace('</urlset>', add.map(u => `  <url>\n    <loc>${u}</loc>\n    <lastmod>${day}</lastmod>\n  </url>\n`).join('') + '</urlset>'));
+console.log(`일간 11장, 조합 ${paths.length}장 생성 완료 (사이트 지도에 ${add.length}장 추가)`);

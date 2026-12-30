@@ -38,50 +38,270 @@
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/gapmok/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/eulmok/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/byeonghwa/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/jeonghwa/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/mutto/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/gito/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/gyeonggeum/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/singeum/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/imsu/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/ilgan/gyesu/</loc>
-    <lastmod>2026-12-25</lastmod>
+    <lastmod>2026-12-30</lastmod>
   </url>
   <url>
     <loc>https://gunghapcore.kr/newyear/</loc>
     <lastmod>2026-12-28</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-gapmok/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-eulmok/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-byeonghwa/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-jeonghwa/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-mutto/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-gito/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-gyeonggeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gapmok-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-eulmok/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-byeonghwa/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-jeonghwa/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-mutto/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-gito/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-gyeonggeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/eulmok-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-byeonghwa/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-jeonghwa/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-mutto/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-gito/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-gyeonggeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/byeonghwa-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/jeonghwa-jeonghwa/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/jeonghwa-mutto/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/jeonghwa-gito/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/jeonghwa-gyeonggeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/jeonghwa-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/jeonghwa-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/jeonghwa-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/mutto-mutto/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/mutto-gito/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/mutto-gyeonggeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/mutto-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/mutto-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/mutto-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gito-gito/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gito-gyeonggeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gito-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gito-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gito-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gyeonggeum-gyeonggeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gyeonggeum-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gyeonggeum-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gyeonggeum-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/singeum-singeum/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/singeum-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/singeum-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/imsu-imsu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/imsu-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
+  </url>
+  <url>
+    <loc>https://gunghapcore.kr/ilgan/gyesu-gyesu/</loc>
+    <lastmod>2026-12-31</lastmod>
   </url>
 </urlset>
