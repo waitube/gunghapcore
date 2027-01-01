@@ -74,6 +74,8 @@ button{cursor:pointer;border:0;background:none}
 @keyframes slideInL{from{opacity:0;transform:translateX(-28px)}}
 .q{font-size:24px;line-height:1.35;font-weight:900;letter-spacing:-.02em;margin:6px 0 6px}
 .q em{font-style:normal;color:var(--neon)}
+#v1{position:relative}
+.ny-btn{position:absolute;right:20px;top:12px;z-index:1;display:inline-flex;align-items:center;min-height:40px;padding:0 13px;border-radius:999px;border:1.5px solid #B26BFF;background:rgba(138,43,226,.28);color:#F4F6FF;font-size:13.5px;font-weight:800;text-decoration:none;white-space:nowrap}
 .q-sub{font-size:14px;color:var(--ink-2);line-height:1.6;margin-bottom:22px}
 
 /* ---------- 1단계: 관계 ---------- */
@@ -353,6 +355,7 @@ select.inp option{background:var(--sheet)}
   <main class="stage">
     <!-- 1단계 -->
     <section class="view on" id="v1" aria-labelledby="q1">
+      <a class="ny-btn" href="newyear/" onclick="window.gcTrack&&gcTrack('newyear_open',{from:'home_top'})">🐑 2027 신년운세 ›</a>
       <h1 class="q" id="q1">어떤 관계의<br><em>궁합</em>을 볼까요?</h1>
       <p class="q-sub">연인뿐 아니라 상사·동료·가족과의 궁합도 볼 수 있어요.</p>
       <div class="groups" id="groups"></div>
