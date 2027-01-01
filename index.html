@@ -309,7 +309,10 @@ select.inp option{background:var(--sheet)}
 .bank-box b{color:var(--ink)}
 .bank-box a{color:var(--neon)}
 .agree{display:flex;gap:10px;align-items:flex-start;font-size:12.5px;line-height:1.6;color:var(--ink-3);margin-bottom:14px;cursor:pointer}
-.agree input{margin-top:2px;width:18px;height:18px;accent-color:var(--purple-hi);flex:none}
+.agree input{margin-top:2px;width:22px;height:22px;accent-color:var(--purple-hi);flex:none}
+.agree.need{outline:2px solid var(--care);outline-offset:6px;border-radius:10px;animation:need .5s 2}
+@keyframes need{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.agree.need{animation:none}}
 .sheet .note{font-size:12.5px;min-height:1.3em;margin-top:10px;text-align:center;color:var(--neon)}
 .copyrow{display:flex;gap:8px;margin:10px 0 6px}
 .copyrow input{flex:1;min-width:0;height:42px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid var(--line);padding:0 10px;font-size:12px;color:var(--ink-2)}
@@ -998,11 +1001,12 @@ select.inp option{background:var(--sheet)}
   });
   document.addEventListener('keydown', e => { if(e.key==='Escape'){ if(sview) closeSample(); else closeSheet(); } });
 
+  $('agree').addEventListener('change', () => { $('agree').closest('.agree').classList.remove('need'); if($('agree').checked) $('payNote').textContent=''; });
   $('payGo').addEventListener('click', async () => {
     const note = $('payNote'), btn = $('payGo');
     track('pay_click',{method:pm()});
     if(pm()==='bank'){ window.open(CFG.kakaoUrl, '_blank', 'noopener'); return; }
-    if(!$('agree').checked){ note.style.color='var(--care)'; note.textContent='결제 전에 위 안내에 체크해 주세요.'; return; }
+    if(!$('agree').checked){ note.style.color='var(--care)'; note.textContent='☝️ 위 안내에 체크하면 바로 결제창이 열려요.'; const ag=$('agree').closest('.agree'); ag.classList.remove('need'); void ag.offsetWidth; ag.classList.add('need'); ag.scrollIntoView({block:'center',behavior:'smooth'}); track('pay_need_agree'); return; }
     note.style.color='var(--neon)';
     if(!LIVE){ note.textContent='미리보기 화면이라 실제 결제는 되지 않아요. 실제 사이트에서는 여기서 토스 결제창이 열려요.'; return; }
     btn.disabled = true; const old = btn.textContent; btn.textContent = '결제창 여는 중…';
